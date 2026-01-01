@@ -23,693 +23,267 @@ class InvoiceController extends Controller
         $client_data = client_info::all();
         $product_data = ProductInfo::all();
 
-       // Fetch the latest invoice's dc_number and increment it
-        $lastInvoice = InvoiceInfo::orderBy('id', 'desc')->first();
-        $newDcNumber = $lastInvoice ? $lastInvoice->id + 1 : 1;
+        // Fetch the latest invoice's dc_number and increment it
+        // 1. Calculate Next GST Invoice Number
+        $lastGst = InvoiceInfo::max('gst_invoice_no');
+        $newGstInvoiceNo = $lastGst ? $lastGst + 1 : 1;
 
-        return view('Invoice.add_invoice', compact('cities', 'states','client_data', 'product_data', 'newDcNumber'));
+        // 2. Calculate Next Simple Invoice Number
+        $lastSimple = InvoiceInfo::max('invoice_no');
+        $newSimpleInvoiceNo = $lastSimple ? $lastSimple + 1 : 1;
+        $lastInvoice = InvoiceInfo::orderBy('id', 'desc')->first();
+        $newDcNumber = $lastInvoice ? $lastInvoice->gst_invoice_no + 1 : 1;
+
+        return view('Invoice.add_invoice', compact(
+            'cities',
+            'states',
+            'client_data',
+            'product_data',
+            'newDcNumber',
+            'newGstInvoiceNo',
+            'newSimpleInvoiceNo'
+        ));
     }
 
 
-    // public function saveInvoice(Request $request)
-    // {
-    //     // Validate the incoming request data
-    //     $validatedData = $request->validate([
-    //         'client_id' => 'required|integer|exists:client_infos,id',
-    //         'knitting' => 'required|string',
-    //         'marking' => 'required|string',
-    //         'quality' => 'required|string',
-    //         'dc_number' => 'required|numeric',
-    //         'address_type' => 'required',
-    //         'shipping_name' => 'nullable|string',
-    //         'shipping_address' => 'nullable|string',
-    //         'shipping_city_name' => 'nullable|string',
-    //         'shipping_city_state' => 'nullable|string',
-    //         'shipping_gstNo' => 'nullable|string',
-    //         'shipping_phoneNumber' => 'nullable|string',
-    //         'diameter' => 'required|string',
-    //         'before_Tax_Amount' => 'nullable|numeric',
-    //         'after_Tax_Amount' => 'nullable|numeric',
-    //         'tax_invoice' => 'nullable|string|in:on',
-    //         'cgst' => 'nullable|numeric',
-    //         'sgst' => 'nullable|numeric',
-    //         'igst' => 'nullable|numeric',
-    //         'product_name' => 'required|array',
-    //         'product_name.*' => 'required|string',
-    //         'total_roll' => 'required|numeric',
-    //         'total_weight' => 'required|numeric',
-    //         'roll' => 'required|array',
-    //         'roll.*' => 'required|integer',
-    //         'price' => 'required|array',
-    //         'price.*' => 'required|numeric',
-    //         'weight' => 'required|array',
-    //         'weight.*' => 'required|numeric',
-    //         'total_amount' => 'required|array',
-    //         'total_amount.*' => 'required|numeric',
-
-    //     ]);
-
-    //     // dd($validatedData);
-
-    //     try {
-    //         DB::transaction(function () use ($validatedData, $request) {
-    //             // Create a new instance of the InvoiceInfo model and fill it with validated data
-    //             $invoice_data = new InvoiceInfo();
-    //             $invoice_data->client_id = $validatedData['client_id'];
-    //             $invoice_data->knitting = $validatedData['knitting'];
-    //             $invoice_data->marking = $validatedData['marking'];
-    //             $invoice_data->quality = $validatedData['quality'];
-    //             $invoice_data->dc_number = $validatedData['dc_number'];
-    //             $invoice_data->diameter = $validatedData['diameter'];
-
-    //              // Handle address type
-    //         if ($validatedData['address_type'] === 'true' ) {
-    //             // dd($validatedData['address_type']);
-    //             $invoice_data->shipping_name = $validatedData['shipping_name'];
-    //             $invoice_data->shipping_address = $validatedData['shipping_address'];
-    //             $invoice_data->shipping_city_name = $validatedData['shipping_city_name'];
-    //             $invoice_data->shipping_city_state = $validatedData['shipping_city_state'];
-    //             $invoice_data->shipping_gstNo = $validatedData['shipping_gstNo'];
-    //             $invoice_data->shipping_phoneNumber = $validatedData['shipping_phoneNumber'];
-    //             $invoice_data->address_type = '1';
-    //             // dd($invoice_data);
-    //         }
-    //             // else {
-    //             //     $client = client_info::find($validatedData['client_id']);
-    //             //     if ($client) {
-    //             //         $invoice_data->shipping_address = $client->default_address;
-    //             //     }
-    //             //     $invoice_data->default_address = true;
-    //             // }
-
-    //             $invoice_data->invoice_date = now();
-
-    //             // dd($invoice_data);
-
-    //             // Handle tax_invoice and before_Tax_Amount logic
-    //             $invoice_data->tax_invoice = $validatedData['tax_invoice'] === 'on' ? 1 : 0;
-    //             $invoice_data->before_Tax_Amount = $validatedData['before_Tax_Amount'] ?? 0;
-    //             $invoice_data->after_Tax_Amount = $validatedData['after_Tax_Amount'] ?? 0;
-
-    //             // Set other tax fields
-    //             $invoice_data->cgst = $validatedData['cgst'] ?? 0;
-    //             $invoice_data->sgst = $validatedData['sgst'] ?? 0;
-    //             $invoice_data->igst = $validatedData['igst'] ?? 0;
-
-    //             // Save the invoice data to get the invoice ID
-    //             $invoice_data->save();
-
-    //              // Retrieve total_roll and total_weight from validated data
-    //             $totalRoll = $validatedData['total_roll'];
-    //             $totalWeight = $validatedData['total_weight'];
-
-    //             // Save associated products
-    //             $products = [];
-    //             foreach ($validatedData['product_name'] as $index => $productName) {
-    //                 $customRate = (isset($request->custom_rate[$index]) && $request->custom_rate[$index] === 'on') ? 1 : 0;
-
-    //                 $products[] = [
-    //                     'invoice_id' => $invoice_data->id,
-    //                     'custom_rate' => $customRate,
-    //                     'product_name' => $productName,
-    //                     'total_roll' => $totalRoll,
-    //                     'total_weight' => $totalWeight,
-    //                     'roll' => $validatedData['roll'][$index],
-    //                     'price' => $validatedData['price'][$index],
-    //                     'weight' => $validatedData['weight'][$index],
-    //                     'total_amount' => $validatedData['total_amount'][$index],
-    //                     'created_at' => now(),
-    //                 ];
-    //             }
-
-    //             // dd($products[]);
-
-    //             // Use bulk insert to insert all products at once
-    //             InvoiceProduct::insert($products);
-
-    //             if ($invoice_data->tax_invoice == 1) {
-    //                 $this->saveOrUpdateHistory($invoice_data, false, 0);
-    //             }
-    //         });
-
-    //         // Redirect back to the create invoice page with a success message
-    //         return redirect()->route('invoiceList')->with('success', 'Invoice and products saved successfully.');
-    //     } catch (\Exception $e) {
-    //         // Handle any exceptions that occur during the transaction
-    //         return redirect()->back()->with('error', 'Failed to save invoice and products. ' . $e->getMessage());
-    //     }
-    // }
-
-//     public function saveInvoice(Request $request)
-// {
-//     // Fetch the latest invoice's dc_number and increment it
-//     $lastInvoice = InvoiceInfo::orderBy('dc_number', 'desc')->first();
-//     $newDcNumber = $lastInvoice ? $lastInvoice->dc_number + 1 : 1;
-
-//     // Validate the incoming request data
-//     $validatedData = $request->validate([
-//         'client_id' => 'required|integer|exists:client_infos,id',
-//         'knitting' => 'required|string',
-//         'marking' => 'required|string',
-//         'quality' => 'required|string',
-//         'dc_number' => 'required|numeric|unique:invoice_infos,dc_number', // Ensure uniqueness
-//         'address_type' => 'required',
-//         'shipping_name' => 'nullable|string',
-//         'shipping_address' => 'nullable|string',
-//         'shipping_city_name' => 'nullable|string',
-//         'shipping_city_state' => 'nullable|string',
-//         'shipping_gstNo' => 'nullable|string',
-//         'shipping_phoneNumber' => 'nullable|string',
-//         'diameter' => 'required|string',
-//         'before_Tax_Amount' => 'nullable|numeric',
-//         'after_Tax_Amount' => 'nullable|numeric',
-//         'tax_invoice' => 'nullable|string|in:on',
-//         'cgst' => 'nullable|numeric',
-//         'sgst' => 'nullable|numeric',
-//         'igst' => 'nullable|numeric',
-//         'product_name' => 'required|array',
-//         'product_name.*' => 'required|string',
-//         'total_roll' => 'required|numeric',
-//         'total_weight' => 'required|numeric',
-//         'roll' => 'required|array',
-//         'roll.*' => 'required|integer',
-//         'price' => 'required|array',
-//         'price.*' => 'required|numeric',
-//         'weight' => 'required|array',
-//         'weight.*' => 'required|numeric',
-//         'total_amount' => 'required|array',
-//         'total_amount.*' => 'required|numeric',
-//     ]);
-
-//     try {
-//         DB::transaction(function () use ($validatedData, $request, $newDcNumber) {
-//             // Create a new instance of the InvoiceInfo model and fill it with validated data
-//             $invoice_data = new InvoiceInfo();
-//             $invoice_data->client_id = $validatedData['client_id'];
-//             $invoice_data->knitting = $validatedData['knitting'];
-//             $invoice_data->marking = $validatedData['marking'];
-//             $invoice_data->quality = $validatedData['quality'];
-
-//             // If dc_number is not provided by the user, use the auto-incremented one
-//             $invoice_data->dc_number = $validatedData['dc_number'] ?? $newDcNumber;
-
-//             $invoice_data->diameter = $validatedData['diameter'];
-
-//             // Handle address type
-//             if ($validatedData['address_type'] === 'true') {
-//                 $invoice_data->shipping_name = $validatedData['shipping_name'];
-//                 $invoice_data->shipping_address = $validatedData['shipping_address'];
-//                 $invoice_data->shipping_city_name = $validatedData['shipping_city_name'];
-//                 $invoice_data->shipping_city_state = $validatedData['shipping_city_state'];
-//                 $invoice_data->shipping_gstNo = $validatedData['shipping_gstNo'];
-//                 $invoice_data->shipping_phoneNumber = $validatedData['shipping_phoneNumber'];
-//                 $invoice_data->address_type = '1';
-//             }
-
-//             $invoice_data->invoice_date = now();
-
-//             // Handle tax_invoice and before/after tax amount logic
-//             $invoice_data->tax_invoice = $validatedData['tax_invoice'] === 'on' ? 1 : 0;
-//             $invoice_data->before_Tax_Amount = $validatedData['before_Tax_Amount'] ?? 0;
-//             $invoice_data->after_Tax_Amount = $validatedData['after_Tax_Amount'] ?? 0;
-
-//             // Set other tax fields
-//             $invoice_data->cgst = $validatedData['cgst'] ?? 0;
-//             $invoice_data->sgst = $validatedData['sgst'] ?? 0;
-//             $invoice_data->igst = $validatedData['igst'] ?? 0;
-
-//             // Save the invoice data to get the invoice ID
-//             $invoice_data->save();
-
-//             // Save associated products
-//             $totalRoll = array_sum($validatedData['roll']);
-//             $totalWeight = array_sum($validatedData['weight']);
-
-//             $products = [];
-//             foreach ($validatedData['product_name'] as $index => $productName) {
-//                 $customRate = (isset($request->custom_rate[$index]) && $request->custom_rate[$index] === 'on') ? 1 : 0;
-
-//                 $products[] = [
-//                     'invoice_id' => $invoice_data->id,
-//                     'custom_rate' => $customRate,
-//                     'product_name' => $productName,
-//                     'total_roll' => $totalRoll,
-//                     'total_weight' => $totalWeight,
-//                     'roll' => $validatedData['roll'][$index],
-//                     'price' => $validatedData['price'][$index],
-//                     'weight' => $validatedData['weight'][$index],
-//                     'total_amount' => $validatedData['total_amount'][$index],
-//                     'created_at' => now(),
-//                 ];
-//             }
-
-//             // Use bulk insert to insert all products at once
-//             InvoiceProduct::insert($products);
-
-//             // Handle invoice history if tax_invoice is true
-//             if ($invoice_data->tax_invoice == 1) {
-//                 $this->saveOrUpdateHistory($invoice_data, false, 0);
-//             }
-//         });
-
-//         // Redirect back to the create invoice page with a success message
-//         return redirect()->route('invoiceList')->with('success', 'Invoice and products saved successfully.');
-//     } catch (\Exception $e) {
-//         // Handle any exceptions that occur during the transaction
-//         return redirect()->back()->with('error', 'Failed to save invoice and products. ' . $e->getMessage());
-//     }
-// }
-
-// public function saveInvoice(Request $request)
-// {
-
-//     // Validate the incoming request data
-//     $validatedData = $request->validate([
-//         'client_id' => 'required|integer|exists:client_infos,id',
-//         'knitting' => 'required|string',
-//         'marking' => 'required|string',
-//         'quality' => 'required|string',
-//         'dc_number' => 'required|numeric',
-//         'address_type' => 'required',
-//         'shipping_name' => 'nullable|string',
-//         'shipping_address' => 'nullable|string',
-//         'shipping_city_name' => 'nullable|string',
-//         'shipping_city_state' => 'nullable|string',
-//         'shipping_gstNo' => 'nullable|string',
-//         'shipping_phoneNumber' => 'nullable|string',
-//         'diameter_name1' => 'nullable|string',
-//         'diameter_name2' => 'nullable|string',
-//         'daimeter1' => 'required|string',
-//         'daimeter2' => 'nullable|string',
-//         'quantity1' => 'required|string',
-//         'quantity2' => 'nullable|string',
-//         'before_Tax_Amount' => 'nullable|numeric',
-//         'after_Tax_Amount' => 'nullable|numeric',
-//         'tax_invoice' => 'nullable|string|in:on',
-//         'cgst' => 'nullable|numeric',
-//         'sgst' => 'nullable|numeric',
-//         'igst' => 'nullable|numeric',
-//         'product_name' => 'required|array',
-//         'product_name.*' => 'required|string',
-//         'total_roll' => 'required|numeric',
-//         'total_weight' => 'required|numeric',
-//         'roll' => 'required|array',
-//         'roll.*' => 'required|integer',
-//         'price' => 'required|array',
-//         'price.*' => 'required|numeric',
-//         'weight' => 'required|array',
-//         'weight.*' => 'required|numeric',
-//         'total_amount' => 'required|array',
-//         'total_amount.*' => 'required|numeric',
-//         'comp' => 'nullable|boolean',
-//         'cal' => 'nullable|boolean',
-//         'comp_cal_cm' => 'nullable|integer',
-//     ]);
-
-//     // dd($request->all(),$validatedData);
-
-//     try {
-//         DB::transaction(function () use ($validatedData, $request) {
-//             // Create a new instance of the InvoiceInfo model and fill it with validated data
-//             $invoice_data = new InvoiceInfo();
-//             $invoice_data->client_id = $validatedData['client_id'];
-//             $invoice_data->knitting = $validatedData['knitting'];
-//             $invoice_data->marking = $validatedData['marking'];
-//             $invoice_data->quality = $validatedData['quality'];
-
-//             // Store diameter and quantity data
-//             $invoice_data->diameter_name1 = $validatedData['diameter_name1'] ?? '';
-//             $invoice_data->diameter_name2 = $validatedData['diameter_name2'] ?? '';
-//             $invoice_data->daimeter1 = $validatedData['daimeter1']; // Store as is, expected to be comma-separated values
-//             $invoice_data->daimeter2 = $validatedData['daimeter2'] ?? ''; // Store as is
-//             $invoice_data->quantity1 = $validatedData['quantity1']; // Store as is
-//             $invoice_data->quantity2 = $validatedData['quantity2'] ?? ''; // Store as is
-
-//            // Set dc_number to the new auto-incremented id
-//            $invoice_data->dc_number = $validatedData['dc_number'];
-
-//             // Handle address type
-//             if ($validatedData['address_type'] === 'true') {
-//                 $invoice_data->shipping_name = $validatedData['shipping_name'];
-//                 $invoice_data->shipping_address = $validatedData['shipping_address'];
-//                 $invoice_data->shipping_city_name = $validatedData['shipping_city_name'];
-//                 $invoice_data->shipping_city_state = $validatedData['shipping_city_state'];
-//                 $invoice_data->shipping_gstNo = $validatedData['shipping_gstNo'];
-//                 $invoice_data->shipping_phoneNumber = $validatedData['shipping_phoneNumber'];
-//                 $invoice_data->address_type = '1';
-//             }
-
-//             $invoice_data->invoice_date = now();
-
-//             // Handle tax_invoice and before/after tax amount logic
-//             $invoice_data->tax_invoice = $validatedData['tax_invoice'] === 'on' ? 1 : 0;
-//             $invoice_data->before_Tax_Amount = $validatedData['before_Tax_Amount'] ?? 0;
-//             $invoice_data->after_Tax_Amount = $validatedData['after_Tax_Amount'] ?? 0;
-
-//             // Set other tax fields
-//             $invoice_data->cgst = $validatedData['cgst'] ?? 0;
-//             $invoice_data->sgst = $validatedData['sgst'] ?? 0;
-//             $invoice_data->igst = $validatedData['igst'] ?? 0;
-
-//             // Set comp, cal, and comp_cal_cm values
-//             $invoice_data->comp = $validatedData['comp'] ?? false;
-//             $invoice_data->cal = $validatedData['cal'] ?? false;
-//             $invoice_data->comp_cal_cm = $validatedData['comp_cal_cm'] ?? 0;
-
-//             // Save associated products
-//             $totalRoll = array_sum($validatedData['total_roll']);
-//             $invoice_data->total_roll = $totalRoll;
-//             $totalWeight = array_sum($validatedData['weight']);
-//             $invoice_data->total_weight = $totalWeight;
-
-//             dd($invoice_data);
-//             $invoice_data->save();
-
-//             $products = [];
-//             foreach ($validatedData['product_name'] as $index => $productName) {
-//                 $customRate = (isset($request->custom_rate[$index]) && $request->custom_rate[$index] === 'on') ? 1 : 0;
-
-//                 $products[] = [
-//                     'invoice_id' => $invoice_data->id, // Use the auto-generated id
-//                     'custom_rate' => $customRate,
-//                     'product_name' => $productName,
-//                     // 'total_roll' => $totalRoll,
-//                     // 'total_weight' => $totalWeight,
-//                     'roll' => $validatedData['roll'][$index],
-//                     'price' => $validatedData['price'][$index],
-//                     'weight' => $validatedData['weight'][$index],
-//                     'total_amount' => $validatedData['total_amount'][$index],
-//                     'created_at' => now(),
-//                 ];
-//             }
-
-//             // Use bulk insert to insert all products at once
-//             InvoiceProduct::insert($products);
-
-//             // Handle invoice history if tax_invoice is true
-//             if ($invoice_data->tax_invoice == 1) {
-//                 $this->saveOrUpdateHistory($invoice_data, false, 0);
-//             }
-//         });
-
-//         // Redirect back to the create invoice page with a success message
-//         return redirect()->route('invoiceList')->with('success', 'Invoice and products saved successfully.');
-//     } catch (\Exception $e) {
-//         // Handle any exceptions that occur during the transaction
-//         return redirect()->back()->with('error', 'Failed to save invoice and products. ' . $e->getMessage());
-//     }
-// }
-
-// public function saveInvoice(Request $request)
-// {
-//     // Validate the incoming request data
-//     $validatedData = $request->validate([
-//         'client_id' => 'required|integer|exists:client_infos,id',
-//         'knitting' => 'required|string',
-//         'marking' => 'required|string',
-//         'quality' => 'required|string',
-//         'dc_number' => 'required|numeric',
-//         'notes' => 'nullable|string',
-//         'address_type' => 'required',
-//         'shipping_name' => 'nullable|string',
-//         'shipping_address' => 'nullable|string',
-//         'shipping_city_name' => 'nullable|string',
-//         'shipping_city_state' => 'nullable|string',
-//         'shipping_gstNo' => 'nullable|string',
-//         'shipping_phoneNumber' => 'nullable|string',
-//         'diameter_name1' => 'nullable|string',
-//         'diameter_name2' => 'nullable|string',
-//         'daimeter1' => 'required|string',
-//         'daimeter2' => 'nullable|string',
-//         'quantity1' => 'required|string',
-//         'quantity2' => 'nullable|string',
-//         'before_Tax_Amount' => 'nullable|numeric',
-//         'after_Tax_Amount' => 'nullable|numeric',
-//         'tax_invoice' => 'nullable|string|in:on',
-//         'cgst' => 'nullable|numeric',
-//         'sgst' => 'nullable|numeric',
-//         'igst' => 'nullable|numeric',
-//         'product_name' => 'required|array',
-//         'product_name.*' => 'required|string',
-//         'total_roll' => 'required|numeric',
-//         'total_weight' => 'required|numeric',
-//         'roll' => 'required|array',
-//         'roll.*' => 'required|integer',
-//         'price' => 'required|array',
-//         'price.*' => 'required|numeric',
-//         'weight' => 'required|array',
-//         'weight.*' => 'required|numeric',
-//         'total_amount' => 'required|array',
-//         'total_amount.*' => 'required|numeric',
-//         'options' => 'required|in:comp,cal',
-//         'comp_cal_cm' => 'nullable|integer',
-//     ]);
-
-//     try {
-//         DB::transaction(function () use ($validatedData, $request) {
-//             // Create a new instance of the InvoiceInfo model and fill it with validated data
-//             $invoice_data = new InvoiceInfo();
-//             $invoice_data->client_id = $validatedData['client_id'];
-//             $invoice_data->knitting = $validatedData['knitting'];
-//             $invoice_data->marking = $validatedData['marking'];
-//             $invoice_data->quality = $validatedData['quality'];
-
-//             // Store diameter and quantity data
-//             $invoice_data->diameter_name1 = $validatedData['diameter_name1'] ?? '';
-//             $invoice_data->diameter_name2 = $validatedData['diameter_name2'] ?? '';
-//             $invoice_data->daimeter1 = $validatedData['daimeter1'];
-//             $invoice_data->daimeter2 = $validatedData['daimeter2'] ?? 0;
-//             $invoice_data->quantity1 = $validatedData['quantity1'];
-//             $invoice_data->quantity2 = $validatedData['quantity2'] ?? NULL;
-
-
-//             // Set dc_number to the new auto-incremented id
-//             $invoice_data->dc_number = $validatedData['dc_number'];
-//             $invoice_data->notes = $validatedData['notes'];
-
-//             // Handle address type
-//             if ($validatedData['address_type'] === 'true') {
-//                 $invoice_data->shipping_name = $validatedData['shipping_name'];
-//                 $invoice_data->shipping_address = $validatedData['shipping_address'];
-//                 $invoice_data->shipping_city_name = $validatedData['shipping_city_name'];
-//                 $invoice_data->shipping_city_state = $validatedData['shipping_city_state'];
-//                 $invoice_data->shipping_gstNo = $validatedData['shipping_gstNo'];
-//                 $invoice_data->shipping_phoneNumber = $validatedData['shipping_phoneNumber'];
-//                 $invoice_data->address_type = '1';
-//             }
-
-//             $invoice_data->invoice_date = now();
-
-//             // Handle tax_invoice and before/after tax amount logic
-//             $invoice_data->tax_invoice = $validatedData['tax_invoice'] === 'on' ? 1 : 0;
-//             $invoice_data->before_Tax_Amount = $validatedData['before_Tax_Amount'] ?? 0;
-//             $invoice_data->after_Tax_Amount = $validatedData['after_Tax_Amount'] ?? 0;
-
-//             // Set other tax fields
-//             $invoice_data->cgst = $validatedData['cgst'] ?? 0;
-//             $invoice_data->sgst = $validatedData['sgst'] ?? 0;
-//             $invoice_data->igst = $validatedData['igst'] ?? 0;
-
-
-//              // Check which option is selected and set the appropriate values
-//             if ($request->input('options') === 'comp') { // If either radio is selected
-//                 $invoice_data->comp = 1; // Set compact
-//                 $invoice_data->cal = 0; // Reset calendar
-//             } elseif ($request->input('options') === 'cal') {
-//                 $invoice_data->comp = 0; // Reset compact
-//                 $invoice_data->cal = 1; // Set calendar
-//             }
-
-//              $invoice_data->comp_cal_cm = $validatedData['comp_cal_cm'] ?? 0;
-
-//             // Calculate and set total_roll and total_weight before saving
-//             $totalRoll = array_sum($validatedData['roll']);
-//             $totalWeight = array_sum($validatedData['weight']);
-//             $invoice_data->total_roll = $totalRoll;
-//             $invoice_data->total_weight = $totalWeight;
-
-//             // Save the invoice data to get the auto-generated ID
-//             $invoice_data->save();
-
-//             // Save associated products
-//             $products = [];
-//             foreach ($validatedData['product_name'] as $index => $productName) {
-//                 $customRate = (isset($request->custom_rate[$index]) && $request->custom_rate[$index] === 'on') ? 1 : 0;
-
-//                 $products[] = [
-//                     'invoice_id' => $invoice_data->id, // Use the auto-generated id
-//                     'custom_rate' => $customRate,
-//                     'product_name' => $productName,
-//                     'roll' => $validatedData['roll'][$index],
-//                     'price' => $validatedData['price'][$index],
-//                     'weight' => $validatedData['weight'][$index],
-//                     'total_amount' => $validatedData['total_amount'][$index],
-//                     'created_at' => now(),
-//                 ];
-//             }
-
-//             // Use bulk insert to insert all products at once
-//             InvoiceProduct::insert($products);
-
-//             // Handle invoice history if tax_invoice is true
-//             if ($invoice_data->tax_invoice == 1) {
-//                 $this->saveOrUpdateHistory($invoice_data, false, 0);
-//             }
-//         });
-
-//         // Redirect back to the create invoice page with a success message
-//         return redirect()->route('invoiceList')->with('success', 'Invoice and products saved successfully.');
-//     } catch (\Exception $e) {
-//         // Handle any exceptions that occur during the transaction
-//         return redirect()->back()->with('error', 'Failed to save invoice and products. ' . $e->getMessage());
-//     }
-// }
-
-public function saveInvoice(Request $request)
+    public function saveInvoice(Request $request)
+    {
+        if ($request->before_Tax_Amount === "" || $request->before_Tax_Amount === null) {
+            $request->merge(['before_Tax_Amount' => null]);
+        }
+        if ($request->after_Tax_Amount === "" || $request->after_Tax_Amount === null) {
+            $request->merge(['after_Tax_Amount' => null]);
+        }
+
+        if ($request->tax_invoice !== 'on') {
+            $request->merge(['dc_number' => null]);
+        }
+
+        try {
+            $validatedData = $request->validate([
+                'client_id' => 'required|integer|exists:client_infos,id',
+                'invoice_date' => 'required|date',
+                'knitting' => 'required|string',
+                'marking' => 'required|string',
+                'quality' => 'required|string',
+
+                'tax_invoice' => 'nullable|string',
+                'dc_number' => 'nullable|numeric|unique:invoice_infos,dc_number',
+
+                'notes' => 'nullable|string',
+                'address_type' => 'required',
+                'shipping_name' => 'nullable|string',
+                'shipping_address' => 'nullable|string',
+                'shipping_city_name' => 'nullable|string',
+                'shipping_city_state' => 'nullable|string',
+                'shipping_gstNo' => 'nullable|string',
+                'shipping_phoneNumber' => 'nullable|string',
+
+                'diameter_name1' => 'nullable|string',
+                'diameter_name2' => 'nullable|string',
+                'daimeter1' => 'nullable|string',
+                'daimeter2' => 'nullable|string',
+                'quantity1' => 'nullable|string',
+                'quantity2' => 'nullable|string',
+
+                'before_Tax_Amount' => 'nullable',
+                'after_Tax_Amount' => 'nullable',
+
+                'product_name' => 'required|array',
+                'product_name.*' => 'required|string',
+                'total_roll' => 'required|numeric',
+                'total_weight' => 'required|numeric',
+                'roll' => 'required|array',
+                'roll.*' => 'required|numeric',
+                'price' => 'required|array',
+                'price.*' => 'required|numeric',
+                'weight' => 'required|array',
+                'weight.*' => 'required|numeric',
+                'total_amount' => 'required|array',
+                'total_amount.*' => 'required|numeric',
+
+                'discount_rate' => 'nullable|numeric|min:0|max:100',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return back()->with('error', $e->validator->errors()->first())->withInput();
+        }
+
+        try {
+            DB::transaction(function () use ($validatedData, $request) {
+
+                $invoice = new InvoiceInfo();
+
+                $invoice->tax_invoice = ($request->tax_invoice === 'on') ? 1 : 0;
+
+                $invoice->client_id = $validatedData['client_id'];
+                $invoice->invoice_date = $validatedData['invoice_date'];
+                $invoice->knitting = $validatedData['knitting'];
+                $invoice->marking = $validatedData['marking'];
+                $invoice->quality = $validatedData['quality'];
+                $invoice->notes = $validatedData['notes'] ?? null;
+
+                if ($invoice->tax_invoice == 1) {
+                    $invoice->dc_number = $validatedData['dc_number'];
+                } else {
+                    $invoice->dc_number = null;
+                }
+
+                $invoice->diameter_name1 = $validatedData['diameter_name1'] ?? '';
+                $invoice->diameter_name2 = $validatedData['diameter_name2'] ?? '';
+                $invoice->daimeter1 = $validatedData['daimeter1'] ?? '';
+                $invoice->daimeter2 = $validatedData['daimeter2'] ?? '';
+                $invoice->quantity1 = $validatedData['quantity1'] ?? null;
+                $invoice->quantity2 = $validatedData['quantity2'] ?? null;
+
+                if ($validatedData['address_type'] == 'true') {
+                    $invoice->address_type = 1;
+                    $invoice->shipping_name = $validatedData['shipping_name'];
+                    $invoice->shipping_address = $validatedData['shipping_address'];
+                    $invoice->shipping_city_name = $validatedData['shipping_city_name'];
+                    $invoice->shipping_city_state = $validatedData['shipping_city_state'];
+                    $invoice->shipping_gstNo = $validatedData['shipping_gstNo'];
+                    $invoice->shipping_phoneNumber = $validatedData['shipping_phoneNumber'];
+                } else {
+                    $invoice->address_type = 0;
+                }
+
+                if ($request->options === 'comp') {
+                    $invoice->comp = 1;
+                    $invoice->cal = 0;
+                } elseif ($request->options === 'cal') {
+                    $invoice->comp = 0;
+                    $invoice->cal = 1;
+                }
+                $invoice->comp_cal_cm = $request->comp_cal_cm ?? 0;
+
+                $beforeTaxTotal = array_sum($validatedData['total_amount']);
+                $discountRate = $validatedData['discount_rate'] ?? 0;
+                $discountAmount = ($beforeTaxTotal * $discountRate) / 100;
+                $afterDiscount = $beforeTaxTotal - $discountAmount;
+                $roundedBeforeDiscount = round((double)$beforeTaxTotal, 3);
+                $roundedBeforeTax = round((double)$afterDiscount, 3);   // 3 decimal rounding
+                $invoice->before_Tax_Amount = $afterDiscount;
+                $invoice->discount_rate = $discountRate;
+                $invoice->before_discount = $beforeTaxTotal;   // ✅ STORE BEFORE DISCOUNT
+
+
+                $client = client_info::find($validatedData['client_id']);
+                $stateToCheck = $invoice->address_type == 1
+                    ? strtolower($invoice->shipping_city_state)
+                    : strtolower($client->client_state);
+
+                $invoice->cgst = 0;
+                $invoice->sgst = 0;
+                $invoice->igst = 0;
+
+                $exactFinalAmount = 0;
+
+                if ($invoice->tax_invoice == 1) {
+                    if ($stateToCheck === 'gujarat') {
+                        $invoice->cgst = $afterDiscount * 0.025;
+                        $invoice->sgst = $afterDiscount * 0.025;
+                        $exactFinalAmount = $afterDiscount + $invoice->cgst + $invoice->sgst;
+                    } else {
+                        $invoice->igst = $afterDiscount * 0.05;
+                        $exactFinalAmount = $afterDiscount + $invoice->igst;
+                    }
+                } else {
+                    $exactFinalAmount = $afterDiscount;
+                }
+
+                // ✅ FINAL ROUNDING (ACCOUNTING STANDARD)
+
+                // 1. Exact value ko bilkul touch mat karo
+                $exactFinalAmount = (float) $exactFinalAmount;   // ✅ Force clean float
+
+                $roundedTotal   = round($exactFinalAmount, 0, PHP_ROUND_HALF_UP);  // ✅ Always integer
+                $roundOffAmount = $roundedTotal - $exactFinalAmount;
+
+                
+                // 3. Store values
+                $invoice->after_Tax_Amount = $roundedTotal;   // Final bill
+                $invoice->round_off = $roundOffAmount;        // +/- difference
+
+                
+                $invoice->total_roll = $validatedData['total_roll'];
+                $invoice->total_weight = $validatedData['total_weight'];
+                // $invoice->total_roll = array_sum($validatedData['roll']);
+                // $invoice->total_weight = array_sum($validatedData['weight']);
+
+                if ($invoice->tax_invoice == 1) {
+                    $lastGst = InvoiceInfo::max('gst_invoice_no');
+                    $invoice->gst_invoice_no = $lastGst ? $lastGst + 1 : 1;
+                    $invoice->invoice_no = null;
+                } else {
+                    $lastInv = InvoiceInfo::max('invoice_no');
+                    $invoice->invoice_no = $lastInv ? $lastInv + 1 : 1;
+                    $invoice->gst_invoice_no = null;
+                }
+
+                $invoice->save();
+
+                $products = [];
+                foreach ($validatedData['product_name'] as $i => $name) {
+                    $products[] = [
+                        'invoice_id' => $invoice->id,
+                        'product_name' => $name,
+                        'roll' => $validatedData['roll'][$i],
+                        'price' => $validatedData['price'][$i],
+                        'weight' => $validatedData['weight'][$i],
+                        'total_amount' => $validatedData['total_amount'][$i],
+                        'custom_rate' => isset($request->custom_rate[$i]) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                }
+                InvoiceProduct::insert($products);
+
+                if ($invoice->tax_invoice == 1) {
+                    $this->saveOrUpdateHistory($invoice, false, 0);
+                }
+            });
+
+            return redirect()->route('invoiceList')->with('success', 'Invoice saved successfully!');
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage())->withInput();
+        }
+    }
+
+    public function addProductInInvoice(Request $request)
 {
-    // dd($request->all());
-    // Validate the incoming request data
-    $validatedData = $request->validate([
-        'client_id' => 'required|integer|exists:client_infos,id',
-        'knitting' => 'required|string',
-        'marking' => 'required|string',
-        'quality' => 'required|string',
-        'dc_number' => 'required|numeric',
-        'notes' => 'nullable|string',
-        'address_type' => 'required',
-        'shipping_name' => 'nullable|string',
-        'shipping_address' => 'nullable|string',
-        'shipping_city_name' => 'nullable|string',
-        'shipping_city_state' => 'nullable|string',
-        'shipping_gstNo' => 'nullable|string',
-        'shipping_phoneNumber' => 'nullable|string',
-        'diameter_name1' => 'nullable|string',
-        'diameter_name2' => 'nullable|string',
-        'daimeter1' => 'required|string',
-        'daimeter2' => 'nullable|string',
-        'quantity1' => 'required|string',
-        'quantity2' => 'nullable|string',
-        'before_Tax_Amount' => 'nullable|numeric',
-        'after_Tax_Amount' => 'nullable|numeric',
-        // 'tax_invoice' => 'nullable|string|in:on', // Keep as nullable
-        'cgst' => 'nullable|numeric',
-        'sgst' => 'nullable|numeric',
-        'igst' => 'nullable|numeric',
-        'product_name' => 'required|array',
-        'product_name.*' => 'required|string',
-        'total_roll' => 'required|numeric',
-        'total_weight' => 'required|numeric',
-        'roll' => 'required|array',
-        'roll.*' => 'required|integer',
-        'price' => 'required|array',
-        'price.*' => 'required|numeric',
-        'weight' => 'required|array',
-        'weight.*' => 'required|numeric',
-        'total_amount' => 'required|array',
-        'total_amount.*' => 'required|numeric',
-        // 'options' => 'required|in:comp,cal',
-        // 'comp_cal_cm' => 'nullable|integer',
-    ]);
-
-    // dd($validatedData);
-
     try {
-        DB::transaction(function () use ($validatedData, $request) {
-            // Create a new instance of the InvoiceInfo model and fill it with validated data
-            $invoice_data = new InvoiceInfo();
-            $invoice_data->client_id = $validatedData['client_id'];
-            $invoice_data->knitting = $validatedData['knitting'];
-            $invoice_data->marking = $validatedData['marking'];
-            $invoice_data->quality = $validatedData['quality'];
+        $validated = $request->validate([
+            'product_name' => 'required|string|max:255',
+            'product_amount' => 'required|numeric|min:0',
+            'product_description' => 'nullable|string', // Assuming these can be nullable
+            'hsn_code' => 'nullable|string',
+        ]);
 
-            // Store diameter and quantity data
-            $invoice_data->diameter_name1 = $validatedData['diameter_name1'] ?? '';
-            $invoice_data->diameter_name2 = $validatedData['diameter_name2'] ?? '';
-            $invoice_data->daimeter1 = $validatedData['daimeter1'];
-            $invoice_data->daimeter2 = $validatedData['daimeter2'] ?? 0;
-            $invoice_data->quantity1 = $validatedData['quantity1'];
-            $invoice_data->quantity2 = $validatedData['quantity2'] ?? NULL;
+        $product = ProductInfo::create([
+            'product_name' => $request->product_name,
+            'product_description' => $request->product_description,
+            'hsn_code' => $request->hsn_code,
+            'product_amount' => $request->product_amount,
+        ]);
 
-            // Set dc_number to the new auto-incremented id
-            $invoice_data->dc_number = $validatedData['dc_number'];
-            $invoice_data->notes = $validatedData['notes'];
-
-            // Handle address type
-            if ($validatedData['address_type'] === 'true') {
-                $invoice_data->shipping_name = $validatedData['shipping_name'];
-                $invoice_data->shipping_address = $validatedData['shipping_address'];
-                $invoice_data->shipping_city_name = $validatedData['shipping_city_name'];
-                $invoice_data->shipping_city_state = $validatedData['shipping_city_state'];
-                $invoice_data->shipping_gstNo = $validatedData['shipping_gstNo'];
-                $invoice_data->shipping_phoneNumber = $validatedData['shipping_phoneNumber'];
-                $invoice_data->address_type = '1';
-            }
-
-            $invoice_data->invoice_date = now();
-
-            // Handle tax_invoice and before/after tax amount logic
-            $invoice_data->tax_invoice = ($request->input('tax_invoice') === 'on') ? 1 : 0; // This ensures a default of 0
-            $invoice_data->before_Tax_Amount = $validatedData['before_Tax_Amount'] ?? 0;
-            $invoice_data->after_Tax_Amount = $validatedData['after_Tax_Amount'] ?? 0;
-
-            // Set other tax fields
-            $invoice_data->cgst = $validatedData['cgst'] ?? 0;
-            $invoice_data->sgst = $validatedData['sgst'] ?? 0;
-            $invoice_data->igst = $validatedData['igst'] ?? 0;
-
-            // Check which option is selected and set the appropriate values
-            if ($request->input('options') === 'comp') { // If either radio is selected
-                $invoice_data->comp = 1; // Set compact
-                $invoice_data->cal = 0; // Reset calendar
-            } elseif ($request->input('options') === 'cal') {
-                $invoice_data->comp = 0; // Reset compact
-                $invoice_data->cal = 1; // Set calendar
-            }
-
-            $invoice_data->comp_cal_cm = $validatedData['comp_cal_cm'] ?? 0;
-
-            // Calculate and set total_roll and total_weight before saving
-            $totalRoll = array_sum($validatedData['roll']);
-            $totalWeight = array_sum($validatedData['weight']);
-            $invoice_data->total_roll = $totalRoll;
-            $invoice_data->total_weight = $totalWeight;
-
-            // Save the invoice data to get the auto-generated ID
-            $invoice_data->save();
-
-            // Save associated products
-            $products = [];
-            foreach ($validatedData['product_name'] as $index => $productName) {
-                $customRate = (isset($request->custom_rate[$index]) && $request->custom_rate[$index] === 'on') ? 1 : 0;
-
-                $products[] = [
-                    'invoice_id' => $invoice_data->id, // Use the auto-generated id
-                    'custom_rate' => $customRate,
-                    'product_name' => $productName,
-                    'roll' => $validatedData['roll'][$index],
-                    'price' => $validatedData['price'][$index],
-                    'weight' => $validatedData['weight'][$index],
-                    'total_amount' => $validatedData['total_amount'][$index],
-                    'created_at' => now(),
-                ];
-            }
-
-            // Use bulk insert to insert all products at once
-            InvoiceProduct::insert($products);
-
-            // Handle invoice history if tax_invoice is true
-            if ($invoice_data->tax_invoice == 1) {
-                $this->saveOrUpdateHistory($invoice_data, false, 0);
-            }
-        });
-
-        // Redirect back to the create invoice page with a success message
-        return redirect()->route('invoiceList')->with('success', 'Invoice and products saved successfully.');
-    } catch (\Exception $e) {
-        // Handle any exceptions that occur during the transaction
-        return redirect()->back()->with('error', 'Failed to save invoice and products. ' . $e->getMessage());
+        // ✅ IMPORTANT: Return JSON response for AJAX success
+        return response()->json([
+            'success' => true,
+            'message' => 'Product added successfully!',
+            'product' => $product
+        ]);
+        
+    } catch (\Throwable $e) {
+        \Log::error('Add Product Error: ' . $e->getMessage());
+        
+        // ✅ IMPORTANT: Return JSON response for AJAX error/failure
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: Product could not be saved due to a server error. ' . $e->getMessage()
+        ], 500); // 500 status code for server error is good practice
     }
 }
+
 
 
     public function saveOrUpdateHistory($invoice_data, $isFromUpdate, $diffentAmount)
@@ -762,8 +336,6 @@ public function saveInvoice(Request $request)
         return view('Invoice.invoice_list', compact('invoice_data'));
     }
 
-
-
     public function getInvoiceById($id)
     {
         $invoice = InvoiceInfo::find($id);
@@ -775,166 +347,504 @@ public function saveInvoice(Request $request)
         $cities = citie::pluck('city_name', 'city_id');
         $states = Citie::pluck('city_state', 'city_id');
         $invoice_product = InvoiceProduct::where('invoice_id', $id)->get();
-        $client_data = client_info::all(); // Adjusted to correct model name
+        $client_data = client_info::all();
         $product_data = ProductInfo::all();
         $invoice_data = InvoiceInfo::where('id', $id)->get();
 
-        // dd($invoice_data);
+        // GET NEW GST/DC NUMBER ONLY FOR TAX INVOICE
 
-         // Fetch the latest invoice's dc_number and increment it
-         $lastInvoice = InvoiceInfo::orderBy('id', 'desc')->first();
-         $newDcNumber = $lastInvoice ? $lastInvoice->id + 1 : 1;
+        $lastTaxInvoice = InvoiceInfo::orderBy('gst_invoice_no', 'desc')->first();
+        $newDcNumber = $lastTaxInvoice ? $lastTaxInvoice->gst_invoice_no + 1 : 1;
 
-        return view('Invoice.edit_invoice', compact('invoice', 'client_data', 'product_data', 'invoice_product','cities', 'states', 'newDcNumber', 'invoice_data'));
+        $dcNumber = ($invoice->gst_invoice_no != null && $invoice->gst_invoice_no != 0)
+            ? $invoice->gst_invoice_no
+            : $newDcNumber;
+
+        return view('Invoice.edit_invoice', compact(
+            'invoice',
+            'client_data',
+            'product_data',
+            'invoice_product',
+            'cities',
+            'states',
+            'dcNumber',
+            'newDcNumber'
+        ));
     }
+
+    // public function updateInvoice(Request $request, $id)
+    // {
+    //     // LIVE SERVER FIX — Avoid numeric validation failure
+    //     if ($request->before_Tax_Amount === "" || $request->before_Tax_Amount === null) {
+    //         $request->merge(['before_Tax_Amount' => null]);
+    //     }
+    //     if ($request->after_Tax_Amount === "" || $request->after_Tax_Amount === null) {
+    //         $request->merge(['after_Tax_Amount' => null]);
+    //     }
+
+    //     // LIVE SERVER FIX — dc_number must be null when tax_invoice OFF
+    //     if ($request->tax_invoice !== 'on') {
+    //         $request->merge(['dc_number' => null]);
+    //     }
+
+    //     // MAIN VALIDATION
+    //     try {
+    //         $validatedData = $request->validate([
+    //             'client_id' => 'required|integer|exists:client_infos,id',
+    //             'invoice_date' => 'required|date',
+    //             'knitting' => 'required|string',
+    //             'marking' => 'required|string',
+    //             'quality' => 'required|string',
+
+    //             'tax_invoice' => 'nullable|string',
+    //             'dc_number' => 'nullable|numeric|unique:invoice_infos,dc_number,' . $id,
+
+    //             'notes' => 'nullable|string',
+    //             'address_type' => 'required',
+    //             'shipping_name' => 'nullable|string',
+    //             'shipping_address' => 'nullable|string',
+    //             'shipping_city_name' => 'nullable|string',
+    //             'shipping_city_state' => 'nullable|string',
+    //             'shipping_gstNo' => 'nullable|string',
+    //             'shipping_phoneNumber' => 'nullable|string',
+
+    //             'diameter_name1' => 'nullable|string',
+    //             'diameter_name2' => 'nullable|string',
+    //             'daimeter1' => 'nullable|string',
+    //             'daimeter2' => 'nullable|string',
+    //             'quantity1' => 'nullable|string',
+    //             'quantity2' => 'nullable|string',
+
+    //             'before_Tax_Amount' => 'nullable',
+    //             'after_Tax_Amount' => 'nullable',
+
+    //             'product_name' => 'required|array',
+    //             'product_name.*' => 'required|string',
+    //             'total_roll' => 'required|numeric',
+    //             'total_weight' => 'required|numeric',
+    //             'roll' => 'required|array',
+    //             'roll.*' => 'required|numeric',
+    //             'price' => 'required|array',
+    //             'price.*' => 'required|numeric',
+    //             'weight' => 'required|array',
+    //             'weight.*' => 'required|numeric',
+    //             'total_amount' => 'required|array',
+    //             'total_amount.*' => 'required|numeric',
+
+    //             'discount_rate' => 'nullable|numeric|min:0|max:100',
+    //         ]);
+    //     } catch (\Illuminate\Validation\ValidationException $e) {
+    //         return back()->with('error', $e->validator->errors()->first())->withInput();
+    //     }
+
+    //     try {
+    //         DB::transaction(function () use ($validatedData, $request, $id) {
+
+    //             $invoice = InvoiceInfo::findOrFail($id);
+
+    //             // TAX CHECKBOX
+    //             $invoice->tax_invoice = ($request->tax_invoice === 'on') ? 1 : 0;
+
+    //             // BASIC FIELDS
+    //             $invoice->client_id = $validatedData['client_id'];
+    //             $invoice->invoice_date = $validatedData['invoice_date'];
+    //             $invoice->knitting = $validatedData['knitting'];
+    //             $invoice->marking = $validatedData['marking'];
+    //             $invoice->quality = $validatedData['quality'];
+    //             $invoice->notes = $validatedData['notes'] ?? null;
+
+    //             // DC NUMBER HANDLING
+    //             if ($invoice->tax_invoice == 1) {
+    //                 $invoice->dc_number = $validatedData['dc_number'];
+    //             } else {
+    //                 $invoice->dc_number = null;
+    //             }
+
+    //             // DIAMETERS
+    //             $invoice->diameter_name1 = $validatedData['diameter_name1'] ?? '';
+    //             $invoice->diameter_name2 = $validatedData['diameter_name2'] ?? '';
+    //             $invoice->daimeter1 = $validatedData['daimeter1'] ?? '';
+    //             $invoice->daimeter2 = $validatedData['daimeter2'] ?? '';
+    //             $invoice->quantity1 = $validatedData['quantity1'] ?? null;
+    //             $invoice->quantity2 = $validatedData['quantity2'] ?? null;
+
+    //             // ADDRESS TYPE
+    //             if ($validatedData['address_type'] == 'true') {
+    //                 $invoice->address_type = 1;
+    //                 $invoice->shipping_name = $validatedData['shipping_name'];
+    //                 $invoice->shipping_address = $validatedData['shipping_address'];
+    //                 $invoice->shipping_city_name = $validatedData['shipping_city_name'];
+    //                 $invoice->shipping_city_state = $validatedData['shipping_city_state'];
+    //                 $invoice->shipping_gstNo = $validatedData['shipping_gstNo'];
+    //                 $invoice->shipping_phoneNumber = $validatedData['shipping_phoneNumber'];
+    //             } else {
+    //                 $invoice->address_type = 0;
+    //                 $invoice->shipping_name = null;
+    //                 $invoice->shipping_address = null;
+    //                 $invoice->shipping_city_name = null;
+    //                 $invoice->shipping_city_state = null;
+    //                 $invoice->shipping_gstNo = null;
+    //                 $invoice->shipping_phoneNumber = null;
+    //             }
+
+    //             // COMPACT / CALENDAR
+    //             if ($request->options === 'comp') {
+    //                 $invoice->comp = 1;
+    //                 $invoice->cal = 0;
+    //             } elseif ($request->options === 'cal') {
+    //                 $invoice->comp = 0;
+    //                 $invoice->cal = 1;
+    //             } else {
+    //                 $invoice->comp = 0;
+    //                 $invoice->cal = 0;
+    //             }
+    //             $invoice->comp_cal_cm = $request->comp_cal_cm ?? 0;
+
+    //             // TOTAL BEFORE TAX (REAL CALCULATION)
+    //             $beforeTaxTotal = array_sum($validatedData['total_amount']);
+    //             $discountRate = $validatedData['discount_rate'] ?? 0;
+    //             $discountAmount = ($beforeTaxTotal * $discountRate) / 100;
+    //             $afterDiscount = $beforeTaxTotal - $discountAmount;
+
+    //             $invoice->before_Tax_Amount = $afterDiscount;
+    //             $invoice->discount_rate = $discountRate;
+
+    //             // TAX CALCULATION
+    //             $client = client_info::find($validatedData['client_id']);
+    //             $stateToCheck = $invoice->address_type == 1
+    //                 ? strtolower($invoice->shipping_city_state)
+    //                 : strtolower($client->client_state);
+
+    //             $invoice->cgst = 0;
+    //             $invoice->sgst = 0;
+    //             $invoice->igst = 0;
+
+    //             if ($invoice->tax_invoice == 1) {
+    //                 if ($stateToCheck === 'gujarat') {
+    //                     $invoice->cgst = $afterDiscount * 0.025;
+    //                     $invoice->sgst = $afterDiscount * 0.025;
+    //                     $invoice->after_Tax_Amount = $afterDiscount + $invoice->cgst + $invoice->sgst;
+    //                 } else {
+    //                     $invoice->igst = $afterDiscount * 0.05;
+    //                     $invoice->after_Tax_Amount = $afterDiscount + $invoice->igst;
+    //                 }
+    //             } else {
+    //                 $invoice->after_Tax_Amount = $afterDiscount;
+    //             }
+
+    //             // TOTAL ROLL / WEIGHT
+    //             $invoice->total_roll = array_sum($validatedData['roll']);
+    //             $invoice->total_weight = array_sum($validatedData['weight']);
+
+    //             // INVOICE NUMBER LOGIC (same as save)
+    //             if ($invoice->tax_invoice == 1) {
+    //                 if (!$invoice->gst_invoice_no) {
+    //                     $invoice->gst_invoice_no = InvoiceInfo::max('gst_invoice_no') + 1;
+    //                 }
+    //                 $invoice->invoice_no = null;
+    //             } else {
+    //                 if (!$invoice->invoice_no) {
+    //                     $invoice->invoice_no = InvoiceInfo::max('invoice_no') + 1;
+    //                 }
+    //                 $invoice->gst_invoice_no = null;
+    //             }
+
+    //             $invoice->save();
+
+    //             // UPDATE PRODUCTS
+    //             InvoiceProduct::where('invoice_id', $invoice->id)->delete();
+
+    //             $products = [];
+    //             foreach ($validatedData['product_name'] as $i => $name) {
+    //                 $products[] = [
+    //                     'invoice_id' => $invoice->id,
+    //                     'product_name' => $name,
+    //                     'roll' => $validatedData['roll'][$i],
+    //                     'price' => $validatedData['price'][$i],
+    //                     'weight' => $validatedData['weight'][$i],
+    //                     'total_amount' => $validatedData['total_amount'][$i],
+    //                     'custom_rate' => isset($request->custom_rate[$i]) ? 1 : 0,
+    //                     'created_at' => now(),
+    //                     'updated_at' => now(),
+    //                 ];
+    //             }
+    //             InvoiceProduct::insert($products);
+
+    //             // PAYMENT HISTORY UPDATE
+    //             if ($invoice->tax_invoice == 1) {
+    //                 $this->saveOrUpdateHistory($invoice, true, 0);
+    //             }
+    //         });
+
+
+    //         return redirect()->route('invoiceList')->with('success', 'Invoice updated successfully!');
+    //     } catch (\Exception $e) {
+    //         DB::rollBack();
+    //         return back()->with('error', 'Update failed: ' . $e->getMessage())->withInput();
+    //     }
+    // }
 
     public function updateInvoice(Request $request, $id)
     {
-        $validatedData = $request->validate([
-            'client_id' => 'required|integer|exists:client_infos,id',
-            'knitting' => 'required|string',
-            'marking' => 'required|string',
-            'quality' => 'required|string',
-            'dc_number' => 'required|numeric',
-            'notes' => 'nullable|string',
-            'address_type' => 'required|boolean', // Change to boolean
-            'shipping_name' => 'nullable|string',
-            'shipping_address' => 'nullable|string',
-            'shipping_city_name' => 'nullable|string',
-            'shipping_city_state' => 'nullable|string',
-            'shipping_gstNo' => 'nullable|string',
-            'shipping_phoneNumber' => 'nullable|string',
-            'diameter_name1' => 'nullable|string',
-            'diameter_name2' => 'nullable|string',
-            'daimeter1' => 'required|string',
-            'daimeter2' => 'nullable|string',
-            'quantity1' => 'required|string',
-            'quantity2' => 'nullable|string',
-            'before_Tax_Amount' => 'nullable|numeric',
-            'after_Tax_Amount' => 'nullable|numeric',
-            'cgst' => 'nullable|numeric',
-            'sgst' => 'nullable|numeric',
-            'igst' => 'nullable|numeric',
-            'product_name' => 'required|array',
-            'product_name.*' => 'required|string',
-            'total_roll' => 'required|numeric',
-            'total_weight' => 'required|numeric',
-            'roll' => 'required|array',
-            'roll.*' => 'required|integer',
-            'price' => 'required|array',
-            'price.*' => 'required|numeric',
-            'weight' => 'required|array',
-            'weight.*' => 'required|numeric',
-            'total_amount' => 'required|array',
-            'total_amount.*' => 'required|numeric',
-        ]);
+        if ($request->before_Tax_Amount === "" || $request->before_Tax_Amount === null) {
+            $request->merge(['before_Tax_Amount' => null]);
+        }
+        if ($request->after_Tax_Amount === "" || $request->after_Tax_Amount === null) {
+            $request->merge(['after_Tax_Amount' => null]);
+        }
 
-        // Start a database transaction
-        DB::beginTransaction();
+        if ($request->tax_invoice !== 'on') {
+            $request->merge(['dc_number' => null]);
+        }
 
         try {
-            // Find the invoice to update
-            $invoice = InvoiceInfo::find($id);
+            $validatedData = $request->validate([
+                'client_id' => 'required|integer|exists:client_infos,id',
+                'invoice_date' => 'required|date',
+                'knitting' => 'required|string',
+                'marking' => 'required|string',
+                'quality' => 'required|string',
 
-            if (!$invoice) {
-                throw new \Exception('Invoice not found.');
-            }
+                'tax_invoice' => 'nullable|string',
+                'dc_number' => 'nullable|numeric|unique:invoice_infos,dc_number,' . $id,
 
-            // Update invoice fields
-            $invoice->client_id = $validatedData['client_id'];
-            $invoice->knitting = $validatedData['knitting'];
-            $invoice->marking = $validatedData['marking'];
-            $invoice->quality = $validatedData['quality'];
-            $invoice->dc_number = $validatedData['dc_number'];
-            $invoice->notes = $validatedData['notes'];
-            $invoice->invoice_date = now();
-            $invoice->before_Tax_Amount = $validatedData['before_Tax_Amount'] ?? 0;
-            $invoice->after_Tax_Amount = $validatedData['after_Tax_Amount'] ?? 0;
-            $invoice->cgst = $validatedData['cgst'] ?? 0;
-            $invoice->sgst = $validatedData['sgst'] ?? 0;
-            $invoice->igst = $validatedData['igst'] ?? 0;
+                'notes' => 'nullable|string',
+                'address_type' => 'required',
+                'shipping_name' => 'nullable|string',
+                'shipping_address' => 'nullable|string',
+                'shipping_city_name' => 'nullable|string',
+                'shipping_city_state' => 'nullable|string',
+                'shipping_gstNo' => 'nullable|string',
+                'shipping_phoneNumber' => 'nullable|string',
 
-            // Handle shipping address based on address_type
-            if ($validatedData['address_type']) {
-                $invoice->shipping_name = $validatedData['shipping_name'];
-                $invoice->shipping_address = $validatedData['shipping_address'];
-                $invoice->shipping_city_name = $validatedData['shipping_city_name'];
-                $invoice->shipping_city_state = $validatedData['shipping_city_state'];
-                $invoice->shipping_gstNo = $validatedData['shipping_gstNo'];
-                $invoice->shipping_phoneNumber = $validatedData['shipping_phoneNumber'];
-            } else {
-                // If address_type is false, clear the shipping info
-                $invoice->shipping_name = null;
-                $invoice->shipping_address = null;
-                $invoice->shipping_city_name = null;
-                $invoice->shipping_city_state = null;
-                $invoice->shipping_gstNo = null;
-                $invoice->shipping_phoneNumber = null;
-            }
+                'diameter_name1' => 'nullable|string',
+                'diameter_name2' => 'nullable|string',
+                'daimeter1' => 'nullable|string',
+                'daimeter2' => 'nullable|string',
+                'quantity1' => 'nullable|string',
+                'quantity2' => 'nullable|string',
 
-            // Set diameters and quantities
-            $invoice->diameter_name1 = $validatedData['diameter_name1'] ?? '';
-            $invoice->diameter_name2 = $validatedData['diameter_name2'] ?? '';
-            $invoice->daimeter1 = $validatedData['daimeter1'];
-            $invoice->daimeter2 = $validatedData['daimeter2'] ?? null;
-            $invoice->quantity1 = $validatedData['quantity1'];
-            $invoice->quantity2 = $validatedData['quantity2'] ?? null;
+                'product_name' => 'required|array',
+                'product_name.*' => 'required|string',
+                'roll' => 'required|array',
+                'roll.*' => 'required|numeric',
+                'price' => 'required|array',
+                'price.*' => 'required|numeric',
+                'weight' => 'required|array',
+                'weight.*' => 'required|numeric',
+                'total_amount' => 'required|array',
+                'total_amount.*' => 'required|numeric',
 
-            // Calculate and set total_roll and total_weight
-            $totalRoll = array_sum($validatedData['roll']);
-            $totalWeight = array_sum($validatedData['weight']);
-            $invoice->total_roll = $totalRoll;
-            $invoice->total_weight = $totalWeight;
+                'total_roll' => 'required|numeric',
+                'total_weight' => 'required|numeric',
+                'discount_rate' => 'nullable|numeric|min:0|max:100',
+            ]);
+            // dd($validatedData); 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return back()->with('error', $e->validator->errors()->first())->withInput();
+        }
 
-            // Save the updated invoice
-            $invoice->save();
+        try {
+            DB::transaction(function () use ($validatedData, $request, $id) {
 
-            // Prepare product data for bulk insert
-            $products = [];
-            foreach ($validatedData['product_name'] as $index => $productName) {
-                $customRate = (isset($request->custom_rate[$index]) && $request->custom_rate[$index] === 'on') ? 1 : 0;
+                $invoice = InvoiceInfo::findOrFail($id);
 
-                $products[] = [
-                    'invoice_id' => $invoice->id,
-                    'custom_rate' => $customRate,
-                    'product_name' => $productName,
-                    'roll' => $validatedData['roll'][$index],
-                    'price' => $validatedData['price'][$index],
-                    'weight' => $validatedData['weight'][$index],
-                    'total_amount' => $validatedData['total_amount'][$index],
-                    'created_at' => now(),
-                ];
-            }
+                $invoice->tax_invoice = ($request->tax_invoice === 'on') ? 1 : 0;
 
-            // Use bulk insert to insert all products at once
-            InvoiceProduct::insert($products);
+                $invoice->client_id = $validatedData['client_id'];
+                $invoice->invoice_date = $validatedData['invoice_date'];
+                $invoice->knitting = $validatedData['knitting'];
+                $invoice->marking = $validatedData['marking'];
+                $invoice->quality = $validatedData['quality'];
+                $invoice->notes = $validatedData['notes'] ?? null;
 
-            // Handle invoice history if tax_invoice is true
-            if ($invoice->tax_invoice == 1) {
-                $this->saveOrUpdateHistory($invoice, false, 0);
-            }
+                if ($invoice->tax_invoice == 1) {
+                    $invoice->dc_number = $validatedData['dc_number'];
+                } else {
+                    $invoice->dc_number = null;
+                }
 
-            // Commit the transaction
-            DB::commit();
+                $invoice->diameter_name1 = $validatedData['diameter_name1'] ?? '';
+                $invoice->diameter_name2 = $validatedData['diameter_name2'] ?? '';
+                $invoice->daimeter1 = $validatedData['daimeter1'] ?? '';
+                $invoice->daimeter2 = $validatedData['daimeter2'] ?? '';
+                $invoice->quantity1 = $validatedData['quantity1'] ?? null;
+                $invoice->quantity2 = $validatedData['quantity2'] ?? null;
 
-            // Redirect back to the create invoice page with a success message
-            return redirect()->route('invoiceList')->with('success', 'Invoice and products saved successfully.');
+                if ($validatedData['address_type'] == 'true') {
+                    $invoice->address_type = 1;
+                    $invoice->shipping_name = $validatedData['shipping_name'];
+                    $invoice->shipping_address = $validatedData['shipping_address'];
+                    $invoice->shipping_city_name = $validatedData['shipping_city_name'];
+                    $invoice->shipping_city_state = $validatedData['shipping_city_state'];
+                    $invoice->shipping_gstNo = $validatedData['shipping_gstNo'];
+                    $invoice->shipping_phoneNumber = $validatedData['shipping_phoneNumber'];
+                } else {
+                    $invoice->address_type = 0;
+                    $invoice->shipping_name = null;
+                    $invoice->shipping_address = null;
+                    $invoice->shipping_city_name = null;
+                    $invoice->shipping_city_state = null;
+                    $invoice->shipping_gstNo = null;
+                    $invoice->shipping_phoneNumber = null;
+                }
+
+                if ($request->options === 'comp') {
+                    $invoice->comp = 1;
+                    $invoice->cal = 0;
+                } elseif ($request->options === 'cal') {
+                    $invoice->comp = 0;
+                    $invoice->cal = 1;
+                } else {
+                    $invoice->comp = 0;
+                    $invoice->cal = 0;
+                }
+                $invoice->comp_cal_cm = $request->comp_cal_cm ?? 0;
+
+                $beforeTaxTotal = array_sum($validatedData['total_amount']);
+                $discountRate = $validatedData['discount_rate'] ?? 0;
+                $discountAmount = ($beforeTaxTotal * $discountRate) / 100;
+                $afterDiscount = $beforeTaxTotal - $discountAmount;
+                $roundedBeforeDiscount = round((double)$beforeTaxTotal, 3);
+                
+                
+                $invoice->before_discount = $beforeTaxTotal;   // ✅ STORE BEFORE DISCOUNT
+                $invoice->before_Tax_Amount = $afterDiscount;
+                $invoice->discount_rate = $discountRate;
+
+                $client = client_info::find($validatedData['client_id']);
+                $stateToCheck = $invoice->address_type == 1
+                    ? strtolower($invoice->shipping_city_state)
+                    : strtolower($client->client_state);
+
+                $invoice->cgst = 0;
+                $invoice->sgst = 0;
+                $invoice->igst = 0;
+
+                $exactFinalAmount = 0;
+
+                if ($invoice->tax_invoice == 1) {
+                    if ($stateToCheck === 'gujarat') {
+                        $invoice->cgst = $afterDiscount * 0.025;
+                        $invoice->sgst = $afterDiscount * 0.025;
+                        $exactFinalAmount = $afterDiscount + $invoice->cgst + $invoice->sgst;
+                    } else {
+                        $invoice->igst = $afterDiscount * 0.05;
+                        $exactFinalAmount = $afterDiscount + $invoice->igst;
+                    }
+                } else {
+                    $exactFinalAmount = $afterDiscount;
+                }
+
+                // ⭐ Round Off Fix
+                $exactFinalAmount = (float) $exactFinalAmount;   // ✅ Force clean float
+
+                $roundedTotal   = round($exactFinalAmount, 0, PHP_ROUND_HALF_UP);  // ✅ Always integer
+                $roundOffAmount = $roundedTotal - $exactFinalAmount;
+                
+                
+                $invoice->after_Tax_Amount = $roundedTotal;
+                $invoice->round_off = $roundOffAmount;
+
+
+
+                // $invoice->total_roll = array_sum($validatedData['roll']);
+                $invoice->total_roll = $validatedData['total_roll'];
+                $invoice->total_weight = $validatedData['total_weight'];
+
+                // $invoice->total_weight = array_sum($validatedData['weight']);
+
+                if ($invoice->tax_invoice == 1) {
+                    if (!$invoice->gst_invoice_no) {
+                        $invoice->gst_invoice_no = InvoiceInfo::max('gst_invoice_no') + 1;
+                    }
+                    $invoice->invoice_no = null;
+                } else {
+                    if (!$invoice->invoice_no) {
+                        $invoice->invoice_no = InvoiceInfo::max('invoice_no') + 1;
+                    }
+                    $invoice->gst_invoice_no = null;
+                }
+
+                $invoice->save();
+
+                InvoiceProduct::where('invoice_id', $invoice->id)->delete();
+
+                $products = [];
+                foreach ($validatedData['product_name'] as $i => $name) {
+                    $products[] = [
+                        'invoice_id' => $invoice->id,
+                        'product_name' => $name,
+                        'roll' => $validatedData['roll'][$i],
+                        'price' => $validatedData['price'][$i],
+                        'weight' => $validatedData['weight'][$i],
+                        'total_amount' => $validatedData['total_amount'][$i],
+                        'custom_rate' => isset($request->custom_rate[$i]) ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                }
+                InvoiceProduct::insert($products);
+
+                if ($invoice->tax_invoice == 1) {
+                    $this->saveOrUpdateHistory($invoice, true, 0);
+                }
+            });
+
+            return redirect()->route('invoiceList')->with('success', 'Invoice updated successfully!');
         } catch (\Exception $e) {
-            // Roll back the transaction in case of error
-            DB::rollBack();
-            return redirect()->back()->with('error', 'Failed to save invoice and products. ' . $e->getMessage());
+            return back()->with('error', 'Update failed: ' . $e->getMessage())->withInput();
         }
     }
+
+    public function deleteInvoice($id)
+    {
+        $client = InvoiceInfo::find($id);
+        $client->delete();
+        return redirect()->route('invoiceList')->with('success', 'Invoice deleted successfully!');
+    }
+    public function dehliveryChallanInvoice($id, $display = null)
+{
+    $invoice_data = InvoiceInfo::with('client')->findOrFail($id);
+
+    // Optional safety
+    if ($invoice_data->tax_invoice != 1) {
+        return redirect()->back()->with('error', 'Delivery Challan only for Tax Invoice');
+    }
+
+    $invoice_products = InvoiceProduct::where('invoice_id', $id)->get();
+
+    $totalRoll = $invoice_products->sum('roll');
+    $totalWeight = $invoice_products->sum('weight');
+
+    $pdf = Pdf::loadView(
+        'Invoice.delivery_challan',
+        compact(
+            'invoice_data',
+            'invoice_products',
+            'totalRoll',
+            'totalWeight'
+        )
+    )->setPaper('A4', 'portrait');
+
+    // Preview or Download
+    if ($display === 'view') {
+        return $pdf->stream('Delivery-Challan-'.$invoice_data->dc_number.'.pdf');
+    }
+
+    return $pdf->download(
+        'Delivery-Challan-'.$invoice_data->dc_number.'.pdf'
+    );
+}
 
 
 
     public function getState($stateName)
     {
-           // Retrieve the state based on the provided city name
-           $state = Citie::where('city_name', $stateName)->value('city_state');
+        // Retrieve the state based on the provided city name
+        $state = Citie::where('city_name', $stateName)->value('city_state');
 
-           // Return the state as a JSON response
-           return response()->json(['state' => $state]);
+        // Return the state as a JSON response
+        return response()->json(['state' => $state]);
     }
-
 }

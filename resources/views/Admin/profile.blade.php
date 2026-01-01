@@ -7,7 +7,7 @@
 
 </style>
 
-@extends('admin.layouts.main')
+@extends('Admin.layouts.main')
 
 @section('main-container')
     <div class="page-wrapper">
@@ -16,17 +16,22 @@
             <h2>Admin Profile</h2>
 
             <div class="row">
-                <div class="col-md-4 imageClass">
-                    <div class="text-center">
-                        @if (!empty($admin->image))
-                            <img src="{{'../images/'.$admin->image}}" alt="Admin Image" class="rounded-circle" style="width: 150px; height: 150px;">
-                        @else
-                            <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center" style="width: 150px; height: 150px; font-size: 24px;">
-                                No Image
-                            </div>
-                        @endif
-                    </div>
+            <div class="col-md-4 imageClass">
+                <div class="text-center">
+                    @if (!empty($admin->image) && file_exists(public_path('images/' . $admin->image)))
+                        <img src="{{ asset('public/images/' . $admin->image) }}" 
+                             alt="Admin Image" 
+                             class="rounded-circle" 
+                             style="width: 150px; height: 150px; object-fit: cover;">
+                    @else
+                        <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center" 
+                             style="width: 150px; height: 150px; font-size: 24px;">
+                            No Image
+                        </div>
+                    @endif
                 </div>
+               </div>
+
                 <div class="col-md-8">
                     <form method="POST" action="{{ route('admin.profileUpdate', ['id' => Auth::guard('admin')->id()]) }}">
                         @csrf

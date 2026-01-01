@@ -37,9 +37,19 @@
                                     {{ session()->get('error') }}
                                 </div>
                             @endif
-                            <div class="row">
+                            {{-- <div class="row">
                                 <div class="col-md-6">
                                     <h1 class="text-left mb-4">Payment List</h1>
+                                </div>
+                            </div> --}}
+                              <div class="row">
+                                <div class="col-md-6">
+                                    <h1 class="text-left mb-4">Payment List</h1>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="float-right" style="margin-top: 40px;">
+                                        <a href="{{ route('createPayment') }}" class="btn btn-primary">Add New Payment</a>
+                                    </div>
                                 </div>
                             </div>
                             <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
@@ -61,7 +71,7 @@
                                             <thead>
                                                 <tr>
                                                     <th>Payment Number</th>
-                                                    <th>Client Name</th>
+                                                    <th>Firm Name</th>
                                                     <th>Total Pay Amount</th>
                                                     <th>Remaining Total Amount</th>
                                                     <th>Action</th>
@@ -74,7 +84,7 @@
                                                 @foreach ($payment_data as $payment)
                                                     <tr>
                                                         <td>{{ $payment->id }}</td>
-                                                        <td>{{ $payment->client_name }}</td>
+                                                        <td>{{ $payment->client_firmName }}</td>
                                                         <td>{{ $payment->total_payment_amount }}</td>
                                                         <td>{{ $payment->remaining_total_amount }}</td>
                                                         <td>

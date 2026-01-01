@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html>
-
 <head>
     <!-- Required meta tags -->
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<!--favicon-->
-	<link rel="icon" href="{{ asset('images/logo-black.png') }}" type="image/png"/>
+	<link rel="icon" href="{{ asset('public/images/logo-black.png') }}" type="image/png"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
         integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
     <title>Tax Invoice</title>
     <style>
+        /* Your existing CSS remains exactly the same */
+        *{
+            margin: 0;
+            padding: 0;
+        }
         body {
             font-family: Arial, sans-serif;
         }
@@ -18,9 +22,7 @@
         .invoice-header,
         .invoice-footer {
             text-align: end;
-            /* margin-top: 20px; */
             margin-bottom: 20px;
-
         }
 
         .invoice-header h2 {
@@ -28,15 +30,10 @@
             text-align: center;
         }
 
-        .qr-code {
-            text-align: right;
-        }
-
         .details-table,
         .items-table,
         .summary-table,
         .amount-table {
-
             width: 100%;
             margin-top: 20px;
         }
@@ -50,7 +47,6 @@
         .amount-table td,
         .amount-table th {
             border: 1px solid #dddddd;
-            /* padding: 3px; */
             text-align: left;
         }
 
@@ -103,19 +99,6 @@
             border: navajowhite;
         }
 
-        /* table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th, td {
-            border: 1px solid black;
-            padding: 8px;
-            text-align: left;
-        }
-        th.colspan-2 {
-            text-align: center;
-        } */
-
         .bod {
             border: 1px solid;
         }
@@ -128,24 +111,15 @@
             margin-top: 0px;
         }
 
-        /* td.hait {
-
-            height: 113px;
-            display: flex;
-            align-items: baseline;
-            border: none;
-        } */
-/*
         td.romov {
             height: 153px;
             border-bottom: none;
             border-top: none;
             text-align: end;
-        } */
+        }
 
         td.romov1 {
             border-bottom: none;
-
         }
 
         td.romov2 {
@@ -162,8 +136,6 @@
             border: none;
             text-align: end;
         }
-
-
 
         @media only screen and (max-width: 600px) {
             td strong {
@@ -184,7 +156,7 @@
             p.endt {
                 font-size: 8px !important;
                 font-weight: 600;
-                /* margin: 5px 0px; */
+                margin: 5px 0px;
             }
 
             th {
@@ -222,7 +194,7 @@
             }
 
             p.endt1 {
-                /* margin: 2px; */
+                margin: 2px;
                 font-size: 8px !important;
             }
 
@@ -238,15 +210,11 @@
             .summary-table th,
             .amount-table td,
             .amount-table th {
-
-
                 text-align: left;
                 font-size: 8px;
-
             }
 
             td.rom {
-                /* display: flex; */
                 height: 61px !important;
                 border: none;
                 align-items: normal;
@@ -285,24 +253,19 @@
         td.dome1 {
             display: flex;
             flex-direction: column;
-
         }
 
         tr.dot th {
-    background: #dad5d59e;
-    font-weight: 700;
-}
+            background: #dad5d59e;
+            font-weight: 700;
+        }
 
-        /* strong.rp {
-            display: flex;
-        } */
         td.rom {
-            /* display: flex; */
-            height: 50px !important;
+            height: 106px !important;
             border: none;
             align-items: normal;
             float: left;
-            width: 100%;
+            width: 200%;
         }
 
         p.endt {
@@ -312,7 +275,7 @@
         }
 
         p.endt1 {
-            /* margin: 2px; */
+            margin: 2px;
             font-size: 12px;
         }
 
@@ -329,322 +292,296 @@
             font-size: 12px;
         }
 
+        .Diameter-2-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
 
+        .Diameter-2 {
+            flex-grow: 1;
+        }
+        td.buyer-info {
+            width: 50%;
+        }
+        .container{
+            padding: 0px 20px;
+        }
 
-.Diameter-2-container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between; /* Adjust based on your needs */
-}
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
 
-.Diameter-2 {
-    flex-grow: 1;
-}
-/* td.buyer-info {
-    width: 50%;
-} */
-/* .container{
-    padding: 0px 20px;
-} */
+        .items-table th, .items-table td {
+            border: 1px solid #ddd;
+            padding: 0px;
+            text-align: center;
+        }
 
-    .items-table {
-        width: 100%; /* Make the table full width */
-        border-collapse: collapse; /* Merge borders */
-    }
+        .items-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
 
-    .items-table th, .items-table td {
-        border: 1px solid #ddd; /* Border for table cells */
-        padding: 0px; /* Padding inside cells */
-        text-align: center; /* Center align text */
-    }
+        .dot {
+            background-color: #eaeaea;
+        }
 
-    .items-table th {
-        background-color: #f2f2f2; /* Light grey background for header */
-        font-weight: bold; /* Bold text for header */
-    }
-
-    .dot {
-        background-color: #eaeaea; /* Optional: background color for the first row */
-    }
-
-    .total-row {
-        font-weight: bold; /* Bold text for total row */
-        background-color: #f9f9f9; /* Light background for total row */
-    }
+        .total-row {
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
     </style>
 </head>
 
 <body>
-    <div class="cstem">
+    <div class="container">
         <div class="invoice-header">
             <h2>DELIVERY CHALLAN</h2>
-
-            <h4 style="text-align: right">( ORIGINAL FOR CONSIGNEE)</h4>
+            <h5 style="text-align:right"> (ORIGINAL FOR CONSIGNEE) </h5>
         </div>
 
         <div class="bod">
             <table class="details-table">
-
                 <tbody>
                     <tr>
-                        <td rowspan="3" class="contact-info" style="width: 400PX">
-                            <div class="company-name"> <strong>SNM</strong></div>
+                        <td rowspan="3" class="contact-info">
+                            <div class="company-name"><strong>Zedess Dyeing</strong></div>
                             <div class="address">
-                                Shop no 324 Third floor
+                                Plot No.73/7,Canal Road, Nr.Gulabnagar, Sewage Farm-Gayaspur Road
+                                Beherampura, Pincode 380022
                             </div>
                             <div class="location">
-                                <span class="label">City:</span> Ahmedabad
-                                <span class="label">State:</span> Gujarat
+                                <span class="label"></span> Ahmedabad
+                                <span class="label"></span> Gujarat
                             </div>
                             <div class="contact">
-                                <span class="label">Contact No:</span> 7878371783
+                                <span class="label"></span>1234567890
                             </div>
                             <div class="gst">
-                                <span class="label">GST No:</span> 29AAFFC8126N1ZZ
+                                <span class="label"></span>24AKEPB2310C1ZA
                             </div>
                         </td>
-                        <td> <strong class="rp">Delivery  Notes
-                            No.</strong><br>SHB/456/20</td>
-                        <td><strong class="rp">Dated</strong> <br>20-Dec-20</td>
+
+                        <!-- REMOVED THE FOREACH LOOP - using direct object access -->
+                        <!--<td colspan="1"><strong class="rp">Invoice No.</strong><br> {{ $invoice_data->id }}</td>-->
+                        <td colspan="2"><strong class="rp">DC No.</strong><br> {{ $invoice_data->dc_number }}</td>
+                        <td colspan="2"><strong class="rp">Date</strong><br> {{ \Carbon\Carbon::parse($invoice_data->invoice_date)->format('d/m/Y') }}</td>
                     </tr>
                     <tr>
-                        <!-- <td> <strong> Quality</strong>
-
-                        </td> -->
-                        <!-- <td><strong class="rp">Kniting</strong><span> <br> Kniting</span></td> -->
-                          <td></td>
-                        <td><strong class="rp">Mode/Terms of Payment</strong><span> <br> Marking</span></td>
-
-
+                        <td colspan="2"><strong class="rp">Quality</strong><br> {{ $invoice_data->quality }}</td>
+                        <td colspan="2"><strong class="rp" >Marking</strong><br> {{ $invoice_data->marking }}</td>
                     </tr>
                     <tr>
-
+                        <td  colspan="3"><strong class="rp">Knitting</strong><br> {{ $invoice_data->knitting }}</td>
                         <td>
-                            <span>Reference No. & Date.</span><br>
-
-                            <!-- <strong class="rp">Reference No. & Date.</strong> -->
-                        </td>
-                        <td>
-                            <span>Other References</span> <br>
-                            <!-- <strong class="rp">Compact / Calendar</strong> -->
+                            <strong class="rp">
+                                @if($invoice_data->comp)
+                                    Compact
+                                @elseif($invoice_data->cal)
+                                    Calendar
+                                @else
+                                    Not selected
+                                @endif
+                            </strong><br>
+                            <span>Value: {{ $invoice_data->comp_cal_cm }}</span>
                         </td>
                     </tr>
-
-
-
+                    
                     <tr>
-                        <td rowspan="4" class="buyer-info" style="width: 400PX">
+                        <td rowspan="2" class="buyer-info">
                             <div class="buyer-title"><strong>Buyer (Bill to)</strong></div>
                             <div class="buyer-detail">
-                                <span class="label">Name:</span> SNM
+                                <span class="label">{{ $invoice_data->client->client_firmName }}</span>
                             </div>
                             <div class="buyer-detail">
-                                <span class="label">Address:</span> Shop no 324 Third floor, Shop no 324 Third floor Shop no 324 Third floor Shop no 324 Third floor Shop no 324 Third floor
+                                <span class="label"></span> {{ $invoice_data->client->client_address }}
                             </div>
                             <div class="buyer-detail">
-                                <span class="label">City:</span> Ahmedabad
-                                <span class="label">State:</span> Gujarat
+                                <span class="label"></span> {{ $invoice_data->client->client_city }}
+                                <span class="label"></span> {{ $invoice_data->client->client_state }}
                             </div>
                             <div class="buyer-detail">
-                                <span class="label">Contact No:</span> 7878371783
+                                <span class="label"></span>{{ $invoice_data->client->client_phoneNumber }}
                             </div>
                             <div class="buyer-detail">
-                                <span class="label">GST No:</span> 29AAFFC8126N1ZZ
+                                <span class="label"></span>{{ $invoice_data->client->client_gstNo }}
                             </div>
                         </td>
 
-                        <td><strong class="rp">Buyer's Order No.</strong>
-                          <span class="label">TELEPHONIC</span>
-                        </td>
-                        <td><strong class="rp">Dated</strong>
-                            <span> <br> 27-Apr-24</span>
+                        <td colspan="4" class="Diameter-1">
+                            @php
+                                $total = 0;
+                            @endphp
+
+                            <div class="Diameter-2-container">
+                                <div class="Diameter-2" >
+                                    <strong class="rp" style="width:100%;">Diameter (  {{ $invoice_data->diameter_name1 }} )</strong>
+                                </div>
+                                 <!-- Dynamic table for diameter values -->
+                            <table style="width:100%; font-size: 8px" >
+                                <tr>
+                                    @foreach(explode(',', $invoice_data->daimeter1) as $value1)
+                                        <td>{{ $value1 }}</td>
+                                    @endforeach
+                                </tr>
+                                <tr>
+                                    @php
+                                        $total2 = 0;
+                                    @endphp
+                                    
+                                    @foreach(explode(',', $invoice_data->quantity1) as $value2)
+                                        <td>{{ $value2 }}</td>
+                                        @php
+                                            $total2 += (float) $value2;
+                                        @endphp
+                                    @endforeach
+
+                              <td style="font-weight: 500">{{ $total2 }}</td>
+                                </tr>
+                            </table>
+                            </div>
                         </td>
                     </tr>
                     <tr>
-                        <!-- <td> <strong> Quality</strong>
+                        @if ($invoice_data->diameter_name2 !== "0" && $invoice_data->quantity2 !== null)
+                            <td colspan="4" class="Diameter-1">
+                                <div class="Diameter-2-container">
+                                    <div class="Diameter-2">
+                                        <strong class="rp" style="width:100%;">Diameter ({{ $invoice_data->diameter_name2 }})</strong>
+                                    </div>
 
-                        </td> -->
-                        <td><strong class="rp">Dispatch Doc No.</strong>
-                            <span> <br> 234/24-25</span>
-                        </td>
-                        <td>
-                        </td>
+                                    <!-- Dynamic table for diameter2 and quantity2 values -->
+                                    <table style="width:100%; font-size: 8px;">
+                                        <tr>
+                                            @foreach(explode(',', $invoice_data->daimeter2) as $value1)
+                                                <td>{{ $value1 }}</td>
+                                            @endforeach
+                                        </tr>
+                                        <tr>
+                                            @php
+                                                $total2 = 0;
+                                            @endphp
 
+                                            @foreach(explode(',', $invoice_data->quantity2) as $value2)
+                                                <td>{{ $value2 }}</td>
+                                                @php
+                                                    $total2 += (float)$value2;
+                                                @endphp
+                                            @endforeach
+
+                                            <td style="font-weight: 500">{{ $total2 }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </td>
+                        @else
+                        <td colspan="4" class="Diameter-1">
+                            <div class="Diameter-2-container">
+                                <div class="Diameter-2">
+                                    <strong class="rp" style="width:100%; ">Notes:</strong> <span style="font-size: 10px">
+                                        {{ $invoice_data->notes }}  </span>
+                                </div>
+                            </div>
+                        </td>
+                        @endif
                     </tr>
+                    @if ($invoice_data->diameter_name2 !== "0" && $invoice_data->quantity2 !== null)
                     <tr>
-                        <!-- <td> <strong> Quality</strong>
-
-                        </td> -->
-                        <td><strong class="rp">Dispatched through</strong>
-                            <span> <br>TEMPO</span>
+                        <td colspan="5" class="Diameter-1" style="height: 30px; vertical-align: top; line-height: 1.2; padding-top: 1px; font-size: 10px;">
+                            <strong>Notes:</strong> {{ $invoice_data->notes }}
                         </td>
-                        <td><strong class="rp" >Destination</strong>
-                            <span> <br>AHMEDABAD</span>
-                        </td>
-
-
                     </tr>
-                    <!-- <tr>
-                        <td colspan="" class="hait"> <b>Terms of delivery</b> </td>
-                    </tr> -->
-
-
-
-                    <tr>
-                        <td colspan="2" class="rom" style="vertical-align: top;"><strong class="rp1">Terms of Delivery</strong>
-
-
-                    </tr>
+                    @endif
                 </tbody>
             </table>
 
+           <table class="items-table">
+    <tr class="dot">
+        <th>SR No.</th>
+        <th colspan="3">Colour Name</th>
+        <th>Roll</th>
+        <th>Weight</th>
+        <!-- Rate Removed -->
+        <!-- Total Amount Removed -->
+    </tr>
 
-            <table class="items-table">
-                <tr class="dot">
-                    <th>SR No.</th>
-                      <th>No. & Kind of Pkgs.</th>
-                    <th class="wot">Description of Goods</th>
+    @foreach ($invoice_products as $index => $invoice_product)
+        <tr>
+            <td class="romov1">{{ $index + 1 }}</td>
+            <td class="romov1" colspan="3" style="text-align: left; padding-left: 5px;">{{ $invoice_product->product_name }}</td>
+            <td class="romov1">{{ $invoice_product->roll }}</td>
+            <td class="romov1" style="text-align: right; padding-right: 5px;">
+    {{ number_format($invoice_product->weight, 3) }}
+</td>
 
-                    <th>HSN/SAC</th>
-                    <th>Quality</th>
-                    <!-- <th>RATE</th> -->
-                    <!-- <th>Price</th> -->
+        </tr>
+    @endforeach
 
+    <tr>
+        <td class="romov1"></td>
+        <td colspan="3" class="romov1"></td>
+        <td class="romov1"></td>
+        <td class="romov1"></td>
+    </tr>
 
-                    <!-- <th>Total Amount</th> -->
-                </tr>
-                <tr>
-                    <td class="romov1">1</td>
-                    <td class="romov1">12MM**</td>
-                    <td class="romov1">1005</td>
-                    <td class="romov1">7 No</td>
-                    <td class="romov1">500.00</td>
-                    <!-- <td class="romov1">8</td> -->
-                    <!-- <td class="romov2">50</td> -->
+    @php
+        $totalRows = 17;
+        $recordCount = count($invoice_products);
+        $emptyRows = $totalRows - $recordCount;
+    @endphp
 
-                    <!-- <td class="romov1"> <strong>3,500.00</strong> </td> -->
-                </tr>
-                <tr>
-                    <td class="romov1">2</td>
-                    <td class="romov1">12MM**</td>
-                    <td class="romov1">1005</td>
-                    <td class="romov1">7 No</td>
-                    <td class="romov1">500.00</td>
-                    <!-- <td class="romov1">5</td> -->
-                    <!-- <td class="romov2">55</td> -->
-                    <!--
-                    <td class="romov1"> <strong>3,500.00</strong> </td> -->
+    @for ($i = 0; $i < $emptyRows; $i++)
+    <tr>
+        <td class="romov1">&nbsp;</td>
+        <td class="romov1" colspan="3">&nbsp;</td>
+        <td class="romov1">&nbsp;</td>
+        <td class="romov1">&nbsp;</td>
+    </tr>
+    @endfor
 
-                </tr>
-                <tr>
-                    <td class="romov1">3</td>
-                    <td class="romov1">12MM**</td>
-                    <td class="romov1">1005</td>
-                    <td class="romov1">7 No</td>
-                    <td class="romov1">500.00</td>
-                    <!-- <td class="romov1">30</td> -->
-                    <!-- <td class="romov2">52</td> -->
+    <tr class="total-row">
+        <td colspan="1"></td>
+        <td colspan="3">Total</td>
+        <td><strong>{{ $totalRoll }}</strong></td>
+        <td style="text-align: right; padding-right: 5px;" ><strong>{{ number_format($totalWeight, 3) }}</strong></td>
+    </tr>
+</table>
 
-                    <!-- <td class="romov1"> <strong>3,500.00</strong> </td> -->
+            
 
-                </tr>
-                <tr>
-                    <td class="romov1"></td>
-                    <td class="romov1"></td>
-                    <td class="romov1"></td>
-                    <td class="romov1"></td>
-                    <td class="romov1"></td>
-                    <!-- <td class="romov1"></td> -->
-                    <!-- <td class="romov2"></td> -->
-
-                    <!-- <td class="romo"><strong>10,500.00</strong></td> -->
-                </tr>
-                <tr>
-                    <td colspan="1" class="romov"></td>
-                    <td colspan="1" class="romov"></td>
-                    <td class="romov2"></td>
-                    <td class="romov2"></td>
-                    <td class="romov2"></td>
-                    <!-- <td class="romov2"></td> -->
-                    <!-- <td class="romov2"></td> -->
-
-                    <!-- <td class="romov2"></td> -->
-
-                </tr>
-
-                <tr>
-                    <td colspan="1" class="romov2"></td>
-                    <!-- <td colspan="1" class="romov5"> <strong>CGST 2.5%</strong></td> -->
-                    <td class="romov2"></td>
-                    <td class="romov2"></td>
-                    <td class="romov2"></td>
-                    <!-- <td class="romov2"></td> -->
-
-                    <!-- <td class="romov2"></td> -->
-
-                    <!-- <td class="romov2"><strong>315.00</strong></td> -->
+  <div class="row">
 
 
-                </tr>
-
-                <tr>
-                    <td colspan="1" class="romov2"></td>
-                    <!-- <td colspan="1" class="romov5"> <strong>SGST 2.5%</strong></td> -->
-                    <td class="romov2"></td>
-                    <td class="romov2"></td>
-                    <td class="romov2"></td>
-                    <!-- <td class="romov2"></td> -->
-                    <!-- <td class="rol"></td> -->
-                    <!-- <td class="romov2"><strong>315.00</strong></td> -->
-
-
-                </tr>
-
-                <tr class="total-row">
-                    <td colspan="1"></td>
-
-                    <td></td>
-                    <td>Total</td>
-                    <td></td>
-                    <td></td>
-                    <!-- <td></td> -->
-                    <!-- <td class="romov2"></td> -->
-
-                    <!-- <td>₹ 4,130.00</td> -->
-                </tr>
-            </table>
-          <div class="row">
-
-
-            <div class="col-lg-12 folrgo">
+            <div class="col-lg-10" style="text-align:right;  margin-right: 60px; width:95%" >
                 <h5> <i>E.& O.E</i></h5>
             </div>
         </div>
-            <div class="row">
-                <div class="col-lg-6 border-1">
-                    <div class="declaration-1">
+    <table style="width:100%; border-collapse:collapse; margin-top:5px;">
+    <tr>
+        <!-- Left side -->
+        <td style="border:1px solid #000; width:50%; padding:10px; vertical-align:top;">
+            <h6 style="margin:0;">Recd. in Good Condition</h6>
+        </td>
 
-                        <h6>Recd.in Good Condition</h6>
-
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <div class="invoice-footer">
-                        <p class="endt" style="text-align: right; margin-right: 30px">for Surabhi Hardwares, Bangalore</p>
-                        <p class="endt" style="text-align: right; margin-right: 30px">Authorised Signatory</p>
-                    </div>
-                </div>
-            </div>
-
-
-
+        <!-- Right side -->
+        <td style="border:1px solid #000; width:50%; padding:10px; vertical-align:top; ">
+             <h6 style="margin:0; text-align:right;  padding-bottom:25px;">for Zedess Dyeing, Ahmedabad</h6>
+          <!--<p style="text-align:right; margin:0; padding-bottom:20px;"></p>-->
+    <p style="text-align:right; margin:0;">Authorised Signatory</p>
+        </td>
+    </tr>
+</table>
 
         </div>
+
         <div class="invoice-footer1">
             <h5>SUBJECT TO AHMEDABAD JURISDICTION</h5>
             <h6>This is a Computer Generated Document</h6>
         </div>
     </div>
+    
     <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
         integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
         crossorigin="anonymous"></script>
@@ -654,9 +591,5 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"
         integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
         crossorigin="anonymous"></script>
-
-
-
 </body>
-
 </html>

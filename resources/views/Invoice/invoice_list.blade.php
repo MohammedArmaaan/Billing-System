@@ -1,18 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <!-- Required meta tags -->
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<!--favicon-->
-	<link rel="icon" href="{{ asset('images/logo-black.png') }}" type="image/png"/>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--favicon-->
+    <link rel="icon" href="{{ asset('public/images/logo-black.png') }}" type="image/png" />
     <title>Invoice List</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
     <style>
+    .filter-btn {
+    border-radius: 25px;
+    padding: 8px 18px;
+    margin-left: 5px;
+    transition: all 0.2s ease;
+}
+div.dataTables_wrapper div.dataTables_length select {
+    width: 50px !important;
+    display: inline-block
+}
+.filter-btn.active {
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.2);
+    transform: scale(1.05);
+}
+
+.dataTables_filter input {
+    border-radius: 25px !important;
+    border: 1px solid #ccc;
+    padding: 6px 12px;
+}
+
+.dataTables_length select {
+    border-radius: 8px !important;
+    border: 1px solid #ccc;
+    padding: 4px 8px;
+}
+
+.dataTables_paginate .pagination {
+    justify-content: flex-end;
+}
+
+.dataTables_info {
+    padding-top: 8px;
+}
 
     </style>
 </head>
+
 <body>
     @extends('Admin.layouts.main')
 
@@ -39,9 +75,12 @@
                                 <div class="col-md-6">
                                     <div class="float-right" style="margin-top: 40px;">
                                         <a href="{{ route('createInvoice') }}" class="btn btn-primary">Add New Invoice</a>
-                                        <button type="button" class="btn btn-info filter-btn" data-filter="all">All Invoices</button>
-                                        <button type="button" class="btn btn-success filter-btn" data-filter="tax">Tax Invoices</button>
-                                        <button type="button" class="btn btn-warning filter-btn" data-filter="no-tax">Without Tax</button>
+                                        <button type="button" class="btn btn-info filter-btn" data-filter="all">All
+                                            Invoices</button>
+                                        <button type="button" class="btn btn-success filter-btn" data-filter="tax">Tax
+                                            Invoices</button>
+                                        <button type="button" class="btn btn-warning filter-btn"
+                                            data-filter="no-tax">Without Tax</button>
                                     </div>
                                 </div>
                             </div>
@@ -50,7 +89,8 @@
                                 <div class="ps-3">
                                     <nav aria-label="breadcrumb">
                                         <ol class="breadcrumb mb-0 p-0">
-                                            <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a></li>
+                                            <li class="breadcrumb-item"><a href="javascript:;"><i
+                                                        class="bx bx-home-alt"></i></a></li>
                                             <li class="breadcrumb-item active" aria-current="page">Invoice List</li>
                                         </ol>
                                     </nav>
@@ -62,14 +102,16 @@
                                         <table id="example" class="table table-striped table-bordered" style="width:100%">
                                             <thead>
                                                 <tr>
-                                                    <th>Invoice Number</th>
-                                                    <th>Client Firm Name</th>
+                                                    <th>Sr No</th>
+                                                    <th>Firm Name</th>
+                                                    <th>GST Invoice No.</th>
+                                                    <th>Without GST Invoice No.</th>
                                                     <th>Knitting</th>
                                                     <th>Marking</th>
                                                     <th>Quality</th>
                                                     <th>DC Number</th>
                                                     <th>Buyer New Address</th>
-                                                    <th>Buyer Name(Bill To)</th>
+                                                    <th>Buyer Name (Bill To)</th>
                                                     <th>Buyer Shipping Address</th>
                                                     <th>Buyer City</th>
                                                     <th>Buyer State</th>
@@ -90,11 +132,17 @@
                                                     <th>Action</th>
                                                 </tr>
                                             </thead>
+
                                             <tbody>
                                                 @foreach ($invoice_data as $invoice)
                                                     <tr data-tax="{{ $invoice->tax_invoice }}">
                                                         <td>{{ $loop->iteration }}</td>
-                                                        <td>{{ $invoice->client->client_firmName }}</td>
+                                                        <td>{{ optional($invoice->client)->client_firmName ?? 'N/A' }}</td>
+
+                                                        {{-- ✅ Show separate GST & Non-GST invoice numbers --}}
+                                                        <td>{{ $invoice->gst_invoice_no ?? '—' }}</td>
+                                                        <td>{{ $invoice->invoice_no ?? '—' }}</td>
+
                                                         <td>{{ $invoice->knitting }}</td>
                                                         <td>{{ $invoice->marking }}</td>
                                                         <td>{{ $invoice->quality }}</td>
@@ -107,53 +155,68 @@
                                                         <td>{{ $invoice->shipping_gstNo }}</td>
                                                         <td>{{ $invoice->shipping_phoneNumber }}</td>
                                                         <td>{{ $invoice->diameter }}</td>
+
                                                         <td>{{ $invoice->tax_invoice ? 'Yes' : 'No' }}</td>
-                                                        <td>{{ $invoice->cgst }}</td>
-                                                        <td>{{ $invoice->sgst }}</td>
-                                                        <td>{{ $invoice->igst }}</td>
-                                                        <td>{{ $invoice->before_Tax_Amount }}</td>
-                                                        <td>{{ $invoice->after_Tax_Amount }}</td>
-                                                        <td>{{ $invoice->invoice_date }}</td>
+                                                        <td>{{ number_format($invoice->cgst, 2) }}</td>
+                                                        <td>{{ number_format($invoice->sgst, 2) }}</td>
+                                                        <td>{{ number_format($invoice->igst, 2) }}</td>
+                                                        <td>{{ number_format($invoice->before_Tax_Amount, 2) }}</td>
+                                                        <td>{{ number_format($invoice->after_Tax_Amount, 2) }}</td>
+                                                        <td>{{ $invoice->invoice_date?->format('d-m-Y') }}</td>
 
+                                                        {{-- ✅ Tax Invoice Download --}}
                                                         <td>
-                                                            <!-- Conditionally display buttons -->
                                                             @if ($invoice->tax_invoice)
-                                                                <a href="{{ route('invoicePDF', ['id' => $invoice->id]) }}" class="btn btn-info btn-sm">Download Invoice</a>
+                                                                <a href="{{ route('invoicePDF', ['id' => $invoice->id]) }}"
+                                                                    class="btn btn-info btn-sm">
+                                                                    Download Invoice
+                                                                </a>
                                                             @endif
                                                         </td>
 
+                                                        {{-- ✅ Duplicate Invoice --}}
                                                         <td>
-                                                            <!-- Duplicate Invoice Download button should always be displayed -->
-                                                            @if ($invoice->tax_invoice)
-                                                                <a href="{{ route('duplicateInvoice', ['id' => $invoice->id]) }}?duplicate=true" class="btn btn-warning btn-sm">Duplicate Invoice </a>
-                                                            @else
-                                                                <a href="{{ route('duplicateInvoice', ['id' => $invoice->id]) }}?duplicate=true" class="btn btn-warning btn-sm">Duplicate Invoice </a>
-                                                            @endif
+                                                            <a href="{{ route('duplicateInvoice', ['id' => $invoice->id]) }}?duplicate=true"
+                                                                class="btn btn-warning btn-sm">
+                                                                Duplicate Invoice
+                                                            </a>
                                                         </td>
+
+                                                        {{-- ✅ Without Tax Invoice --}}
                                                         <td>
-                                                            <!-- Conditionally display the Without Tax Invoice Download button -->
                                                             @if (!$invoice->tax_invoice)
-                                                                <a href="{{ route('withoutTaxInvoice', ['id' => $invoice->id]) }}" class="btn btn-primary btn-sm">Download Invoice</a>
+                                                                <a href="{{ route('withoutTaxInvoice', ['id' => $invoice->id]) }}"
+                                                                    class="btn btn-primary btn-sm">
+                                                                    Download Invoice
+                                                                </a>
                                                             @endif
                                                         </td>
 
+                                                        {{-- ✅ Delivery Challan --}}
                                                         <td>
-                                                            <!-- Delivery Challan Download -->
-                                                            <a href="{{ route('dehliveryChallanInvoice', ['id' => $invoice->id]) }}" class="btn btn-success btn-sm">Download Challan</a>
+                                                            <a href="{{ route('dehliveryChallanInvoice', ['id' => $invoice->id]) }}"
+                                                                class="btn btn-success btn-sm">
+                                                                Download Challan
+                                                            </a>
                                                         </td>
 
+                                                        {{-- ✅ Action Buttons --}}
                                                         <td>
-                                                            <!-- Edit button -->
-                                                            <a href="{{ route('getInvoiceById', ['id' => $invoice->id]) }}" class="btn btn-primary btn-sm">Edit</a>
+                                                            <a href="{{ route('getInvoiceById', ['id' => $invoice->id]) }}"
+                                                                class="btn btn-primary btn-sm">
+                                                                Edit
+                                                            </a>
 
-                                                            <!-- Delete button (use caution with this action) -->
-                                                            <form action="{{ route('deleteInvoice', $invoice->id) }}" method="POST" style="display: inline-block;">
+                                                            <form action="{{ route('deleteInvoice', $invoice->id) }}"
+                                                                method="POST" style="display:inline-block;">
                                                                 @csrf
                                                                 @method('DELETE')
-                                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this Invoice?')">Delete</button>
+                                                                <button type="submit" class="btn btn-danger btn-sm"
+                                                                    onclick="return confirm('Are you sure you want to delete this Invoice?')">
+                                                                    Delete
+                                                                </button>
                                                             </form>
                                                         </td>
-
                                                     </tr>
                                                 @endforeach
                                             </tbody>
@@ -161,59 +224,76 @@
                                     </div>
                                 </div>
                             </div>
+
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap4.min.css">
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap4.min.js"></script>
 
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-        <script>
-            $(document).ready(function() {
-                // Initialize DataTable
-                $('#example').DataTable();
+<script>
+$(document).ready(function() {
+    var table = $('#example').DataTable({
+        "pagingType": "simple_numbers",
+        "lengthMenu": [10, 25, 50, 100],
+        "language": {
+            "search": "_INPUT_",
+            "searchPlaceholder": "Search invoices..."
+        },
+        "dom":
+            "<'row mb-3'<'col-sm-6'l><'col-sm-6 text-right'f>>" + // top row: length + search
+            "<'row'<'col-sm-12'tr>>" + // table
+            "<'row mt-3'<'col-sm-5'i><'col-sm-7'p>>" 
+    });
 
-                // Filter buttons click event
-                $('.filter-btn').on('click', function() {
-                    var filter = $(this).data('filter');
+    $('.filter-btn').on('click', function() {
+        var filter = $(this).data('filter');
 
-                    // Reset previous active state
-                    $('.filter-btn').removeClass('active');
-                    $(this).addClass('active');
+        $('.filter-btn').removeClass('active');
+        $(this).addClass('active');
 
-                    // Show/hide rows based on filter
-                    if (filter === 'all') {
-                        $('#example tbody tr').show();
-                    } else if (filter === 'tax') {
-                        $('#example tbody tr').each(function() {
-                            if ($(this).data('tax')) {
-                                $(this).show();
-                            } else {
-                                $(this).hide();
-                            }
-                        });
-                    } else if (filter === 'no-tax') {
-                        $('#example tbody tr').each(function() {
-                            if (!$(this).data('tax')) {
-                                $(this).show();
-                            } else {
-                                $(this).hide();
-                            }
-                        });
-                    }
-                });
-
-                // Delay alert messages
-                if ($('.alert-success').length > 0) {
-                    $('.alert-success').delay(3000).fadeOut('slow');
-                }
-                if ($('.alert-danger').length > 0) {
-                    $('.alert-danger').delay(3000).fadeOut('slow');
+        if (filter === 'all') {
+            table.rows().every(function() {
+                $(this.node()).show();
+            });
+            table.column(7).visible(true); 
+            table.draw(false);
+        } 
+        else if (filter === 'tax') {
+            table.rows().every(function() {
+                var tax = $(this.node()).data('tax');
+                if (tax == 1 || tax === true) {
+                    $(this.node()).show();
+                } else {
+                    $(this.node()).hide();
                 }
             });
-        </script>
+            table.column(7).visible(true); 
+            table.draw(false);
+        } 
+        else if (filter === 'no-tax') {
+            table.rows().every(function() {
+                var tax = $(this.node()).data('tax');
+                if (tax == 1 || tax === true) {
+                    $(this.node()).hide();
+                } else {
+                    $(this.node()).show();
+                }
+            });
+            table.column(7).visible(false); 
+            table.draw(false);
+        }
+    });
+
+    $('.alert-success').delay(3000).fadeOut('slow');
+    $('.alert-danger').delay(3000).fadeOut('slow');
+});
+</script>
+
     </body>
-</html>
+
+    </html>
 @endsection

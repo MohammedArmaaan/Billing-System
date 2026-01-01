@@ -17,8 +17,8 @@ class ProductController extends Controller
     // Validate the incoming request data
     $validatedData = $request->validate([
         'product_name' => 'required|string|max:255',
-        'product_description' => 'required|string',
-        'hsn_code' => 'required|string|max:255',
+        'product_description' => 'nullable|string',
+        'hsn_code' => 'nullable|string|max:255',
         'product_amount' => 'required|numeric',
     ]);
 
@@ -51,8 +51,8 @@ class ProductController extends Controller
     {
         $request = $request->validate([
             'product_name' => 'required|string|max:255',
-            'product_description' => 'required|string',
-            'hsn_code' => 'required|string|max:255',
+            'product_description' => 'nullable|string',
+            'hsn_code' => 'nullable|string|max:255',
             'product_amount' => 'required|numeric',
         ]);
         $product = ProductInfo::find($id);

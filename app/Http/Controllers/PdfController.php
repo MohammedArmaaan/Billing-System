@@ -211,6 +211,8 @@ class PdfController extends Controller
 
     $client_id = $invoice_data->first()->client_id;
     $invoice_id = $invoice_data->first()->id;
+    $invoice_no = $invoice_data->first()->invoice_no ?? 'NA';
+    $gst_invoice_no = $invoice_data->first()->gst_invoice_no ?? 'NA';
 
     // Retrieve related invoice products for all invoices
     $invoice_products = InvoiceProduct::where('invoice_id', $invoice_id)->get();
@@ -260,14 +262,17 @@ class PdfController extends Controller
 
     // Set the dynamic file name based on whether it's a duplicate or a without tax invoice
     if ($isWithoutTax) {
-        $fileName = $duplicate ? 'Duplicate_Without_Tax_Invoice_No_' . $invoice_id . '.pdf' : 'Without_Tax_Invoice_No_' . $invoice_id . '.pdf';
+    $fileName = $duplicate 
+            ? 'Duplicate_Without_Tax_Invoice_No_' . $invoice_no . '.pdf' 
+            : 'Without_Tax_Invoice_No_' . $invoice_no . '.pdf';
     } else {
-        $fileName = $duplicate ? 'Duplicate_Invoice_No_' . $invoice_id . '.pdf' : 'Invoice_No_' . $invoice_id . '.pdf';
+        $fileName = $duplicate 
+            ? 'Duplicate_Invoice_No_' . $gst_invoice_no . '.pdf' 
+            : 'Invoice_No_' . $gst_invoice_no . '.pdf';
     }
-    // dd($invoice_data);
-    // Output the generated PDF with the dynamic name
-    return $dompdf->stream($fileName);
-}
+        
+        return $dompdf->stream($fileName);
+    }
 
 
     // Function to determine GST type based on city
@@ -281,28 +286,48 @@ class PdfController extends Controller
     }
 
 
-      private function convertNumberToWords($number)
-    {
-         $formatter = new NumberFormatter('en', NumberFormatter::SPELLOUT);
-        return ucfirst($formatter->format($number));
+    //   private function convertNumberToWords($number)
+    // {
+    //      $formatter = new NumberFormatter('en', NumberFormatter::SPELLOUT);
+    //     return ucfirst($formatter->format($number));
+    // }
+    private function convertNumberToWords($number)
+{
+    // Ensure intl extension is available
+    if (!class_exists('NumberFormatter')) {
+        throw new \Exception("PHP intl extension not installed. Please enable 'intl' in php.ini");
     }
 
-    public function dehliveryChallanInvoice($id)
-    {
-        // Fetch the invoice by ID
-        $invoice = InvoiceInfo::findOrFail($id);
+    // If float → round to nearest integer (you can adjust decimals)
+    $number = round($number);
 
-        // Fetch related invoice products
-        $invoice_products = InvoiceProduct::where('invoice_id', $id)->get();
+    $formatter = new \NumberFormatter('en', \NumberFormatter::SPELLOUT);
+    return ucfirst($formatter->format($number));
+}
 
-        // Generate the PDF view and pass the necessary data
-        $pdf = PDF::loadView('Invoice Format.delivery_challan', [
-            'invoice' => $invoice,
-            'invoice_products' => $invoice_products,
-        ]);
+public function dehliveryChallanInvoice($id)
+{
+    // Fetch the invoice with relations
+    $invoice_data = InvoiceInfo::with(['client', 'products'])->findOrFail($id);
 
-        // Download or display the PDF
-        return $pdf->download('delivery_challan.pdf'); // Direct download
-        // return $pdf->stream(); // Stream the PDF in the browser
-    }
+    // Calculate totals
+    $totalRoll = $invoice_data->products->sum('roll');
+    $totalWeight = $invoice_data->products->sum('weight');
+
+    // Decide challan number (GST or Normal)
+    $challanNo = $invoice_data->gst_invoice_no ?? $invoice_data->invoice_no;
+
+    // Load PDF
+    $pdf = PDF::loadView('Invoice Format.delivery_challan', [
+        'invoice_data' => $invoice_data,
+        'invoice_products' => $invoice_data->products,
+        'totalRoll' => $totalRoll,
+        'totalWeight' => $totalWeight,
+    ]);
+
+    // Return PDF with correct filename
+    return $pdf->download('delivery_challan_' . $challanNo . '.pdf');
+}
+
+
 }

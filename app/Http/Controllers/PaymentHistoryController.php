@@ -17,6 +17,18 @@ class PaymentHistoryController extends Controller
         return view('Payment.add_payment', compact('invoice_data', 'client_data'));
     }
 
+    public function searchClients(Request $request)
+    {
+        $search = $request->get('term', '');
+
+        $clients = client_info::where('client_firmName', 'LIKE', "%{$search}%")
+            ->limit(10)
+            ->get();
+
+        return response()->json($clients);
+    }
+
+
     public function savePayment(Request $request)
     {
         // dd($request->all());
@@ -65,7 +77,7 @@ class PaymentHistoryController extends Controller
             $join->on('payment_histories.id', '=', 'latest_payments.latest_id');
         })
             ->join('client_infos', 'payment_histories.client_id', '=', 'client_infos.id')
-            ->select('payment_histories.*', 'client_infos.client_name')
+            ->select('payment_histories.*', 'client_infos.client_firmName')
             ->orderBy('payment_histories.id', 'desc')
             ->get();
 
@@ -92,13 +104,13 @@ class PaymentHistoryController extends Controller
     }
 
     public function getClientRemainingAmount($clientId)
-{
-    $lastPayment = PaymentHistory::where('client_id', $clientId)
-        ->orderBy('id', 'desc')
-        ->first();
+    {
+        $lastPayment = PaymentHistory::where('client_id', $clientId)
+            ->orderBy('id', 'desc')
+            ->first();
 
-    $remainingTotalAmount = $lastPayment ? $lastPayment->remaining_total_amount : 0;
+        $remainingTotalAmount = $lastPayment ? $lastPayment->remaining_total_amount : 0;
 
-    return response()->json(['remaining_total_amount' => $remainingTotalAmount]);
-}
+        return response()->json(['remaining_total_amount' => $remainingTotalAmount]);
+    }
 }

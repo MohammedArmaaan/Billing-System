@@ -6,7 +6,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<!--favicon-->
-	<link rel="icon" href="{{ asset('images/logo-black.png') }}" type="image/png"/>
+	<link rel="icon" href="{{ asset('public/images/logo-black.png') }}" type="image/png"/>
     <title>Edit Product</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
@@ -78,7 +78,7 @@
                         <form action="{{ route('updateProduct', ['id' => $product->id]) }}" method="POST">
                             @csrf
                             <div class="form-group">
-                                <label for="product_name" class="form-label">Product Name</label>
+                                <label for="product_name" class="form-label">Product Name*</label>
                                 <input type="text" id="product_name" name="product_name"
                                     value="{{ $product->product_name }}" class="form-control" required>
                             </div>
@@ -89,7 +89,7 @@
                             <div class="form-group">
                                 <label for="hsn_code" class="form-label">HSN Code</label>
                                 <input type="text" id="hsn_code" name="hsn_code" value="{{ $product->hsn_code }}"
-                                    class="form-control" required>
+                                    class="form-control">
                             </div>
                             {{-- <div class="form-group">
                                 <label for="product_rate" class="form-label">Product Rate</label>
@@ -97,7 +97,7 @@
                                     value="{{ $product->product_rate }}" class="form-control" required>
                             </div> --}}
                             <div class="form-group">
-                                <label for="product_amount" class="form-label">Product Amount</label>
+                                <label for="product_amount" class="form-label">Product Amount*</label>
                                 <input type="number" id="product_amount" name="product_amount"
                                     value="{{ $product->product_amount }}" class="form-control" required>
                             </div>

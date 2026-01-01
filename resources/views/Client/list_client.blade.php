@@ -6,7 +6,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<!--favicon-->
-	<link rel="icon" href="{{ asset('images/logo-black.png') }}" type="image/png"/>
+	<link rel="icon" href="{{ asset('public/images/logo-black.png') }}" type="image/png"/>
     <title>Client List</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
@@ -203,13 +203,13 @@
                             <tr>
 
                                 <th >Sr No</th>
-                                <th >Client Name</th>
+                                <!--<th >Client Name</th>-->
                                 <th>Firm Name</th>
                                 <th >Address</th>
                                 <th >City</th>
                                 <th >State</th>
                                 <th >GST Number</th>
-                                <th >Phone Number</th>
+                                <!--<th >Phone Number</th>-->
                                 <th >Action</th> <!-- Added action column -->
                             </tr>
                         </thead>
@@ -220,13 +220,13 @@
                             @foreach ($clients as $client)
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
-                                <td>{{ $client->client_name }}</td>
+                                <!--<td>{{ $client->client_name }}</td>-->
                                 <td>{{ $client->client_firmName }}</td>
                                 <td>{{ $client->client_address }}</td>
                                 <td>{{ $client->client_city }}</td>
                                 <td>{{ $client->client_state }}</td>
                                 <td>{{ $client->client_gstNo }}</td>
-                                <td>{{ $client->client_phoneNumber }}</td>
+                                <!--<td>{{ $client->client_phoneNumber }}</td>-->
                                 <td>
                                     <!-- Edit button -->
                                     <a href="{{ route('getClientById', $client->id) }}" class="btn btn-primary btn-sm">Edit</a>

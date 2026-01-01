@@ -6,11 +6,11 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<!--favicon-->
-	<link rel="icon" href="{{ asset('images/logo-black.png') }}" type="image/png"/>
-    <title>Client Registration Form</title>
+	<link rel="icon" href="{{ asset('public/images/logo-black.png') }}" type="image/png"/>
+    <title>Add Client</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <style>
+     <style>
         body {
             font-family: 'Helvetica Neue', Arial, sans-serif;
             background-color: #f5f5f5;
@@ -134,132 +134,117 @@
         </div>
         <div class="card">
             <div class="card-body">
-        <form id="client-form" action="{{ route('saveClient') }}" method="POST">
-            @csrf
-            @if (session()->has('success'))
-                <div class="alert alert-success">
-                    {{ session()->get('success') }}
-                </div>
-            @endif
-            @if (session('error'))
-                <div class="alert alert-danger">
-                    {{ session()->get('error') }}
-                </div>
-            @endif
-            <div class="form-group">
-                <label for="client_name">Client Name</label>
-                <input type="text" id="client_name" name="client_name" placeholder="Enter client name" required>
-            </div>
-            <div class="form-group">
-                <label for="client_firmName">Firm Name</label>
-                <input type="text" id="client_firmName" name="client_firmName" placeholder="Enter firm name"
-                    required>
-            </div>
-            <div class="form-group">
-                <label for="client_address">Client Address</label>
-                <input type="text" id="client_address" name="client_address" placeholder="Enter client address"
-                    required>
-            </div>
-            <div class="form-group">
-                <label for="city_name" class="form-label">City</label>
-                <select id="city_name" name="city_name" class="form-control" required>
-                    <option value="">Select City</option>
-                    @foreach($cities as $city_name)
-                        <option value="{{ $city_name }}">{{ $city_name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="city_state" class="form-label">State</label>
-                <select id="city_state" name="city_state" class="form-control" required>
-                    <option value="">Select State</option>
-                    @foreach($states as $state)
-                        <option value="{{ $state }}">{{ $state }}</option>
-                    @endforeach
-                </select>
-            </div>
+                <form id="client-form" action="{{ route('saveClient') }}" method="POST">
+                    @csrf
+                    @if (session()->has('success'))
+                        <div class="alert alert-success">
+                            {{ session()->get('success') }}
+                        </div>
+                    @endif
 
+                    <!--<div class="form-group">-->
+                    <!--    <label for="client_name">Client Name</label>-->
+                    <!--    <input type="text" id="client_name" name="client_name" placeholder="Enter client name" required>-->
+                    <!--</div>-->
 
-            <div class="form-group">
-                <label for="client_gstNo">Client GST Number</label>
-                <input type="text" id="client_gstNo" name="client_gstNo" placeholder="Enter GST number" required>
+                    <div class="form-group">
+                        <label for="client_firmName">Firm Name</label>
+                        <input type="text" id="client_firmName" name="client_firmName" placeholder="Enter firm name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="client_address">Client Address</label>
+                        <input type="text" id="client_address" name="client_address" placeholder="Enter client address" required>
+                    </div>
+
+                    <!-- City input with live search -->
+                    <div class="form-group position-relative">
+                        <label for="city_name" class="form-label">City</label>
+                        <input type="text" id="city_name" name="city_name" class="form-control" placeholder="Type city name" autocomplete="off" required>
+                        <div id="citySuggestions" class="list-group"></div>
+                    </div>
+
+                    <!-- State input auto-filled -->
+                    <div class="form-group">
+                        <label for="city_state" class="form-label">State</label>
+                        <input type="text" id="city_state" name="city_state" class="form-control" placeholder="Auto-filled state" readonly required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="client_gstNo">Client GST Number</label>
+                        <input type="text" id="client_gstNo" name="client_gstNo" placeholder="Enter GST number" required>
+                    </div>
+
+                    <!--<div class="form-group">-->
+                    <!--    <label for="client_phoneNumber">Client Phone Number</label>-->
+                    <!--    <input type="tel" id="client_phoneNumber" name="client_phoneNumber" placeholder="Enter phone number" required>-->
+                    <!--</div>-->
+
+                    <div class="submit-button">
+                        <button type="submit">Submit</button>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label for="client_phoneNumber">Client Phone Number</label>
-                <input type="tel" id="client_phoneNumber" name="client_phoneNumber" placeholder="Enter phone number"
-                    required>
-            </div>
-            <div class="submit-button">
-                <button type="submit">Submit</button>
-            </div>
-        </form>
-       </div>
-      </div>
-    </div>
-  </div>
-</div>
-    <footer class="footer">
-        <div class="social-icons">
-            <a href="https://www.facebook.com/cxrana" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-            <a href="https://twitter.com/cxrana" class="social-icon"><i class="fab fa-twitter"></i></a>
-            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
-            <a href="https://www.linkedin.com/in/ahrana/" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
         </div>
-        <p class="footer-text">Designed by <i class="fas fa-heart"></i> SNM Techcraft Innovation</p>
-    </footer>
+    </div>
+</div>
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
-    <script>
-        $(document).ready(function() {
-            if ($('.alert-success').length > 0) {
-                setTimeout(function() {
-                    $('.alert-success').fadeOut('slow');
-                }, 3000);
-            }
-            if ($('.alert-danger').length > 0) {
-                setTimeout(function() {
-                    $('.alert-danger').fadeOut('slow');
-                }, 3000);
-            }
-        });
-
-
-        $(document).ready(function() {
-        $('#city_name').change(function() {
-            var cityName = $(this).val();
-
-            if (cityName) {
-                // Use the route() helper to generate the URL dynamically
-                var url = "{{ route('getStateById', ':cityName') }}";
-                url = url.replace(':cityName', cityName);
-
-                $.ajax({
-                    url: url,
-                    method: 'GET',
-                    success: function(response) {
-                        var stateSelect = $('#city_state');
-                        stateSelect.empty(); // Clear existing options
-
-                        if (response.state) {
-                            stateSelect.append('<option value="' + response.state + '">' + response.state + '</option>');
-                        } else {
-                            stateSelect.append('<option value="">No state found</option>');
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        console.error(error);
-                    }
-                });
-            } else {
-                $('#city_state').empty().append('<option value="">Select State</option>');
-            }
-        });
-    });
-    </script>
-</body>
-
-</html>
 @endsection
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+$(document).ready(function() {
+
+    // Show suggestions when typing in city field
+    $('#city_name').on('keyup', function() {
+        let query = $(this).val().trim();
+
+        if (query.length >= 2) {
+            $.ajax({
+                url: "{{ route('searchCity') }}",
+                type: "GET",
+                data: { query: query },
+                success: function(data) {
+                    let suggestionBox = $('#citySuggestions');
+                    suggestionBox.empty();
+
+                    if (data.length > 0) {
+                        suggestionBox.show();
+                        data.forEach(function(city) {
+                            suggestionBox.append(`
+                                <a href="#" class="list-group-item list-group-item-action city-option" data-city="${city.city_name}" data-state="${city.city_state}">
+                                    ${city.city_name} <small class="text-muted float-right">${city.city_state}</small>
+                                </a>
+                            `);
+                        });
+                    } else {
+                        suggestionBox.hide();
+                    }
+                }
+            });
+        } else {
+            $('#citySuggestions').hide();
+        }
+    });
+
+    // When a suggestion is clicked
+    $(document).on('click', '.city-option', function(e) {
+        e.preventDefault();
+        let city = $(this).data('city');
+        let state = $(this).data('state');
+
+        $('#city_name').val(city);
+        $('#city_state').val(state);
+        $('#citySuggestions').hide();
+    });
+
+    // Hide suggestions if clicked outside
+    $(document).click(function(e) {
+        if (!$(e.target).closest('#city_name, #citySuggestions').length) {
+            $('#citySuggestions').hide();
+        }
+    });
+});
+</script>
+</body>
+</html>

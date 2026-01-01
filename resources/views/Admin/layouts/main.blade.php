@@ -1,3 +1,3 @@
-@include('admin.layouts.header')
+@include('Admin.layouts.header')
 @yield('main-container')
-@include('admin.layouts.footer')
+@include('Admin.layouts.footer')

@@ -2,41 +2,29 @@
 <html lang="en">
 
 <head>
-    <!-- Required meta tags -->
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<!--favicon-->
-	<link rel="icon" href="{{ asset('images/logo-black.png') }}" type="image/png"/>
-    <title>Edit Invoice</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{{ asset('public/images/logo-black.png') }}" type="image/png" />
+    <title>{{ isset($invoice) ? 'Edit Invoice' : 'Add Invoice' }}</title>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
         .hidden {
             display: none;
         }
 
-        /* Styling for labels */
-        label {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        /* Styling for checkboxes */
-        input[type="checkbox"] {
-            margin-bottom: 10px;
-        }
-
-        /* General body styling */
-        body {
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-            background-color: #f5f5f5;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Container styling */
         .container {
-            max-width: 800px;
+            max-width: 95%;
             margin: 30px auto;
             background-color: #ffffff;
             padding: 30px;
@@ -44,233 +32,125 @@
             border-radius: 8px;
         }
 
-        /* Header styling */
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
-            color: #333;
-        }
-
-        /* Form group styling */
-        .form-group {
-            margin-bottom: 20px;
-        }
-
         .form-group label {
-            display: block;
-            margin-bottom: 8px;
             font-weight: bold;
             color: #555;
+            margin-bottom: 8px;
+            display: block;
         }
 
-        /* Input styling */
-        .form-group input {
-            width: calc(100% - 20px);
-            padding: 10px;
+        .form-control {
             margin-bottom: 10px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .suggestions {
+            max-height: 200px;
+            overflow-y: auto;
             border: 1px solid #ddd;
-            border-radius: 4px;
+            border-top: none;
+            position: absolute;
+            width: 100%;
+            z-index: 1000;
+            background: white;
+            display: none;
         }
 
-        .form-group input:focus {
-            border-color: #007bff;
-            outline: none;
-        }
-
-        /* Submit button styling */
-        .submit-button {
-            text-align: center;
-        }
-
-        .submit-button button {
-            padding: 10px 20px;
-            font-size: 16px;
-            background-color: #007bff;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
+        .suggestions .list-group-item {
             cursor: pointer;
-            transition: background-color 0.3s;
+            padding: 8px 10px;
         }
 
-        .submit-button button:hover {
-            background-color: #0056b3;
+        .suggestions .list-group-item:hover {
+            background-color: #f0f0f0;
         }
 
-        /* Footer styling */
-        .footer {
-            text-align: center;
-            padding: 20px;
-            background-color: #333;
-            color: #fff;
+        .auto-filled {
+            background-color: #f8f9fa;
+            color: #6c757d;
         }
 
-        .footer .social-icons a {
-            margin: 0 10px;
-            color: #fff;
-            text-decoration: none;
+        @media screen and (max-width: 768px) {
+            .table thead {
+                display: none;
+            }
+
+            .table,
+            .table tbody,
+            .table tr,
+            .table td {
+                display: block;
+                width: 100%;
+            }
+
+            .table tr {
+                margin-bottom: 15px;
+                border: 1px solid #ddd;
+                background: #fff;
+                padding: 10px;
+            }
+
+            .table td {
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+                border: none;
+                border-bottom: 1px solid #eee;
+            }
+
+            .table td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 10px;
+                top: 49%;
+                transform: translateY(-197%);
+                font-weight: bold;
+                text-align: left;
+            }
+
+            .table td:last-child {
+                text-align: center;
+                padding-left: 0;
+            }
+
+            .table td:last-child:before {
+                display: none;
+            }
         }
 
-        .footer .footer-text {
-            margin: 0;
+        .diameter-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+            margin-bottom: 15px;
         }
 
         input.tax_invoice {
-            width: 4%;
-            height: 15px;
+            width: 20px;
+            height: 20px;
         }
 
-        .form-group.vol {
-            display: flex;
+        .radio-container label {
+            margin-right: 20px;
+            cursor: pointer;
         }
 
-        /* Additional styling for smaller screens */
-        @media (max-width: 600px) {
-            .container {
-                padding: 20px;
-            }
-
-            .form-group input {
-                width: calc(100% - 18px);
-            }
-
-            .submit-button button {
-                width: 100%;
-                padding: 12px;
-            }
-        }
-        input#shipping_new_address {
-    width: 3%;
-    padding: 10px;
-    margin-bottom: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-}
-input#default_address {
-    width: 3%;
-    padding: 10px;
-    margin-bottom: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-}
-.form-group.add {
-    display: flex;
-    align-items: baseline;
-}
-
-body {
-    font-family: Arial, sans-serif; /* Set a nicer font for the body */
-    margin: 20px; /* Add some margin around the body */
-}
-
-.radio-container {
-    display: flex;
-    align-items: center; /* Aligns items vertically centered */
-    margin-bottom: 10px; /* Add space below the radio buttons */
-}
-
-.radio-container label {
-    margin-right: 40px; /* Add space between radio buttons */
-}
-
-.inline-input {
-    display: flex; /* Use flexbox to align label and input inline */
-    align-items: center; /* Center the label and input vertically */
-    margin-top: 10px; /* Add some space above the input field */
-}
-
-.hidden {
-    display: none; /* Keep this for hiding elements */
-}
-
-
-
-
-
-
-
-
-    /* Basic table styling */
-    /* table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    th, td {
-        padding: 8px;
-        text-align: left;
-        border: 1px solid #ddd;
-    } */
-
-    /* For smaller screens */
-    @media screen and (max-width: 768px) {
-        /* Make table scroll horizontally */
-        .table-responsive {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        /* Stack the table cells under each other on very small screens */
-        td, th {
-            display: block;
-            width: 100%;
-        }
-
-        /* Add padding and remove border for better readability */
-        td {
-            border: none;
-            padding-left: 50%;
+        .position-relative {
             position: relative;
         }
-
-        /* Add a label before the table data to make it more understandable */
-        td:before {
-            content: attr(data-label);
-            position: absolute;
-            left: 0;
-            top: 0;
-            padding: 8px;
-            background-color: #f8f8f8;
-            font-weight: bold;
-        }
-
-        tr {
-            display: block;
-            margin-bottom: 1rem;
-        }
-        .table {
-    width: 100%;
-    max-width: 100%;
-    margin-bottom: 20px;
-    display: flex;
-
-    justify-content: space-between;
-}
-td {
-    height: 34px;
-    border: none;
-    margin-top: 3rem;
-    border-top: none !important;
-    border-bottom: none !important;
-}
-
-th {    margin-top: 3rem;
-    height: 34px;
-    border: none;
-    border-bottom: none !important;
-
-}
-
-
-/* th {
-            display: none;
-        } */
-    }
     </style>
 </head>
 
@@ -279,822 +159,1076 @@ th {    margin-top: 3rem;
     @extends('Admin.layouts.main')
 
     @section('main-container')
-    <div class="page-wrapper">
-        <div class="page-content">
-            <div class="card">
+        <div class="page-wrapper">
+            <div class="page-content">
                 <div class="container">
-                    <h1 class="text-center mb-4">Edit Invoice</h1>
-                        <form action="{{ route('updateInvoice', ['id' => $invoice->id]) }}" method="POST">
-                            @csrf
-                            @if (session()->has('success'))
-                                <div class="alert alert-success">
-                                    {{ session()->get('success') }}
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1>{{ isset($invoice) ? 'Edit Invoice' : 'Add Invoice' }}</h1>
+                        <a href="{{ route('invoiceList') }}" class="btn btn-secondary">Back to List</a>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <form action="{{ isset($invoice) ? route('updateInvoice', $invoice->id) : route('saveInvoice') }}" method="POST" id="invoiceForm">
+                                @csrf
+                                @if (isset($invoice))
+                                    @method('PUT')
+                                @endif
+
+                                @if (session()->has('success'))
+                                    <div class="alert alert-success">{{ session()->get('success') }}</div>
+                                @endif
+                                @if (session('error'))
+                                    <div class="alert alert-danger">{{ session()->get('error') }}</div>
+                                @endif
+
+                                <div class="form-group position-relative">
+                                    <label for="firmSearch">Client Firm Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="firmSearch" class="form-control" placeholder="Search Client Firm Name" value="{{ old('client_firmName', $invoice->client->client_firmName ?? '') }}" autocomplete="off" required>
+                                    <div id="client-suggestions" class="suggestions list-group"></div>
+                                    <input type="hidden" id="client_id" name="client_id" value="{{ old('client_id', $invoice->client_id ?? '') }}">
+                                    <input type="hidden" id="client_city" name="client_city" value="{{ old('client_city', $invoice->client->client_city ?? '') }}">
+                                    <input type="hidden" id="client_state" name="client_state" value="{{ old('client_state', $invoice->client->client_state ?? '') }}">
                                 </div>
-                            @endif
-                            @if (session('error'))
-                                <div class="alert alert-danger">
-                                    {{ session()->get('error') }}
+
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="knitting">Knitting <span class="text-danger">*</span></label>
+                                            <input type="text" id="knitting" name="knitting" class="form-control" value="{{ old('knitting', $invoice->knitting ?? '') }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="marking">Marking <span class="text-danger">*</span></label>
+                                            <input type="text" id="marking" name="marking" class="form-control" value="{{ old('marking', $invoice->marking ?? '') }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="invoice_date">Invoice Date <span class="text-danger">*</span></label>
+                                            <input type="date" id="invoice_date" name="invoice_date" class="form-control" value="{{ old('invoice_date', isset($invoice) ? date('Y-m-d', strtotime($invoice->invoice_date)) : date('Y-m-d')) }}" required>
+                                        </div>
+                                    </div>
                                 </div>
-                            @endif
 
-                            <div class="form-group">
-                                <label for="client_id">Client Name</label>
-                                <select class="form-control" id="client_id" name="client_id">
-                                    <option value="">Select Client</option> <!-- Default non-select option -->
-                                    @foreach ($client_data as $client)
-                                        <option value="{{ $client->id }}" data-city="{{ $client->client_city }}"
-                                            {{ $invoice->client_id == $client->id ? 'selected' : '' }}>
-                                            {{ $client->client_name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+                                <div class="form-group shadow p-3 mb-4 bg-white rounded">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <h4>Diameter Section</h4>
+                                        <button type="button" id="add-diameter" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-plus"></i> Add More
+                                        </button>
+                                    </div>
 
-                            <div class="form-group">
-                                <label for="knitting">Knitting</label>
-                                <input type="text" id="knitting" name="knitting" class="form-control"
-                                    placeholder="Enter knitting details"
-                                    value="{{ old('knitting', $invoice->knitting ?? '') }}" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="marking">Marking</label>
-                                <input type="text" id="marking" name="marking" class="form-control"
-                                    placeholder="Enter marking details"
-                                    value="{{ old('marking', $invoice->marking ?? '') }}" required>
-                            </div>
+                                    <div id="diameter-container" class="mt-3">
+                                        <div class="diameter-section">
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <label>Diameter Type Name 1</label>
+                                                    <input type="text" name="diameter_name1" class="form-control" value="{{ old('diameter_name1', $invoice->diameter_name1 ?? '') }}">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label>Diameter 1</label>
+                                                    <input type="text" name="daimeter1" class="form-control" value="{{ old('daimeter1', $invoice->daimeter1 ?? '') }}">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label>Quantity 1</label>
+                                                    <input type="text" name="quantity1" class="form-control" value="{{ old('quantity1', $invoice->quantity1 ?? '') }}">
+                                                </div>
+                                            </div>
+                                        </div>
 
-                            <!-- Add this heading for the "Diameter" section -->
-                            <div class="form-group shadow p-3 mb-4 bg-white rounded">
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <h4 class="mt-4">Diameter Section</h4>
-                                    <button type="button" id="add-diameter" class="btn btn-outline-primary">
-                                        <i class="fas fa-plus"></i> <!-- Font Awesome Plus Icon -->
+                                        <div id="additional-diameters">
+                                            @if (isset($invoice) && $invoice->diameter_name2)
+                                                <div class="diameter-section position-relative mt-3">
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <label>Diameter Type Name 2</label>
+                                                            <input type="text" name="diameter_name2" class="form-control" value="{{ old('diameter_name2', $invoice->diameter_name2 ?? '') }}">
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <label>Diameter 2</label>
+                                                            <input type="text" name="daimeter2" class="form-control" value="{{ old('daimeter2', $invoice->daimeter2 ?? '') }}">
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <label>Quantity 2</label>
+                                                            <input type="text" name="quantity2" class="form-control" value="{{ old('quantity2', $invoice->quantity2 ?? '') }}">
+                                                        </div>
+                                                    </div>
+                                                    <button type="button" class="btn btn-danger btn-sm position-absolute remove-diameter" style="top: -10px; right: -10px;"><i class="fas fa-times"></i></button>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body">
+                                        <h5>Process Type:</h5>
+                                        <div class="radio-container">
+                                            <label>
+                                                <input type="radio" id="comp" name="options" value="comp" {{ old('options', $invoice->options ?? '') == 'comp' ? 'checked' : '' }}> Compact
+                                            </label>
+                                            <label>
+                                                <input type="radio" id="cal" name="options" value="cal" {{ old('options', $invoice->options ?? '') == 'cal' ? 'checked' : '' }}> Calendar
+                                            </label>
+                                        </div>
+                                        <div id="comp_cal_cm_container" class="hidden mt-2">
+                                            <label id="valueLabel" for="comp_cal_cm">Value:</label>
+                                            <input type="text" id="comp_cal_cm" name="comp_cal_cm" class="form-control" style="width: 200px;" value="{{ old('comp_cal_cm', $invoice->comp_cal_cm ?? '') }}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="quality">Quality <span class="text-danger">*</span></label>
+                                    <input type="text" id="quality" name="quality" class="form-control" value="{{ old('quality', $invoice->quality ?? '') }}" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="notes">Notes</label>
+                                    <textarea id="notes" name="notes" class="form-control" rows="3">{{ old('notes', $invoice->notes ?? '') }}</textarea>
+                                </div>
+
+                                <div class="form-group mt-4 p-3 border rounded">
+                                    <h5>Shipping Details</h5>
+                                    <div class="form-group add">
+                                        <div class="mr-4">
+                                            <input type="radio" id="default_address" name="address_type" value="false" {{ old('address_type', $invoice->address_type ?? 'false') == 'false' ? 'checked' : '' }}>
+                                            <label for="default_address" class="d-inline">Default Address</label>
+                                        </div>
+                                        <div>
+                                            <input type="radio" id="shipping_new_address" name="address_type" value="true" {{ old('address_type', $invoice->address_type ?? 'false') == 'true' ? 'checked' : '' }}>
+                                            <label for="shipping_new_address" class="d-inline">New Shipping Address</label>
+                                        </div>
+                                    </div>
+
+                                    <div id="shipping-address-container" class="hidden bg-light p-3 mt-2">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label>Buyer Name</label>
+                                                <input type="text" name="shipping_name" class="form-control" value="{{ old('shipping_name', $invoice->shipping_name ?? '') }}">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label>GST Number</label>
+                                                <input type="text" name="shipping_gstNo" class="form-control" value="{{ old('shipping_gstNo', $invoice->shipping_gstNo ?? '') }}">
+                                            </div>
+                                            <div class="col-md-12 mt-2">
+                                                <label>Address</label>
+                                                <textarea name="shipping_address" class="form-control">{{ old('shipping_address', $invoice->shipping_address ?? '') }}</textarea>
+                                            </div>
+                                            <div class="col-md-6 mt-2">
+                                                <label>City</label>
+                                                <select id="shipping_city_name" name="shipping_city_name" class="form-control">
+                                                    <option value="">Select City</option>
+                                                    @foreach ($cities as $city_name)
+                                                        <option value="{{ $city_name }}" {{ old('shipping_city_name', $invoice->shipping_city_name ?? '') == $city_name ? 'selected' : '' }}>{{ $city_name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 mt-2">
+                                                <label>State</label>
+                                                <select id="shipping_city_state" name="shipping_city_state" class="form-control">
+                                                    <option value="">Select State</option>
+                                                    @if (isset($invoice) && $invoice->shipping_city_state)
+                                                        <option value="{{ $invoice->shipping_city_state }}" selected>{{ $invoice->shipping_city_state }}</option>
+                                                    @endif
+                                                    @foreach ($states as $state)
+                                                        <option value="{{ $state }}">{{ $state }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 mt-2">
+                                                <label>Phone</label>
+                                                <input type="tel" name="shipping_phoneNumber" class="form-control" value="{{ old('shipping_phoneNumber', $invoice->shipping_phoneNumber ?? '') }}">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-4">
+                                    <div class="col-md-6">
+                                        <div class="form-group p-3 rounded" style="background-color: #e9ecef;">
+                                            <label>Total Roll (Target) <span class="text-danger">*</span></label>
+                                            <input type="number" id="total_roll" name="total_roll" class="form-control" value="{{ old('total_roll', $invoice->total_roll ?? '') }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group p-3 rounded" style="background-color: #e9ecef;">
+                                            <label>Total Weight (Target) <span class="text-danger">*</span></label>
+                                            <input type="number" id="total_weight" name="total_weight" class="form-control" value="{{ old('total_weight', $invoice->total_weight ?? '') }}" required min="0" step="any">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive mt-3">
+                                    <table id="product-table" class="table table-bordered table-hover">
+                                        <thead class="thead-dark">
+                                            <tr>
+                                                <th width="5%">Sr</th>
+                                                <th width="25%">Product</th>
+                                                <th width="10%">Roll</th>
+                                                <th width="5%">Cust. Rate</th>
+                                                <th width="15%">Price</th>
+                                                <th width="15%">Weight</th>
+                                                <th width="15%">Total</th>
+                                                <th width="10%">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @php
+                                                $products = isset($invoice) ? $invoice->products : [];
+                                                if (count($products) == 0) {
+                                                    $products = [null];
+                                                }
+                                            @endphp
+
+                                            @foreach ($products as $index => $prod)
+                                                <tr>
+                                                    <td data-label="Sr No">{{ $index + 1 }}</td>
+                                                    <td data-label="Product Name">
+                                                        <div class="position-relative">
+                                                            <input type="text" name="product_name[]" class="form-control product-search" placeholder="Search Product" autocomplete="off" value="{{ $prod ? $prod->product_name : '' }}">
+                                                            <div class="suggestions list-group"></div>
+                                                            <input type="hidden" name="product_id[]" class="product-id" value="{{ $prod ? $prod->product_id : '' }}">
+                                                            <input type="hidden" class="original-price" value="{{ $prod ? $prod->price : '' }}">
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Roll">
+                                                        <input type="number" name="roll[]" class="form-control roll-input" required value="{{ $prod ? $prod->roll : '' }}">
+                                                    </td>
+                                                    <td data-label="Custom Rate" style="top:84% !importants">
+                                                        <div class="d-flex justify-content-center align-items-center" >
+                                                            <input type="checkbox" name="custom_rate[]" class="custom-rate-checkbox" {{ $prod && $prod->custom_rate ? 'checked' : '' }}>
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Price">
+                                                        <input type="number" name="price[]" class="form-control price-input" step="any" value="{{ $prod ? $prod->price : '' }}" {{ $prod && $prod->custom_rate ? '' : 'readonly' }}>
+                                                    </td>
+                                                    <td data-label="Weight">
+                                                        <div class="d-flex align-items-center">
+                                                            <input type="number" name="weight[]" class="form-control weight-input {{ $prod && $prod->custom_weight ? '' : 'auto-filled' }}" required min="0" step="any" value="{{ $prod ? $prod->weight : '' }}" {{ $prod && $prod->custom_weight ? '' : 'readonly' }}>
+                                                            <div class="ml-2">
+                                                                <input type="checkbox" class="custom-weight-checkbox" title="Manual Weight" {{ $prod && $prod->custom_weight ? 'checked' : '' }}>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Total Amount">
+                                                        <input type="number" name="total_amount[]" class="form-control total-amount-input" readonly value="{{ $prod ? $prod->total_amount : '' }}">
+                                                    </td>
+                                                    <td data-label="Action">
+                                                        @if ($index > 0)
+                                                            <button type="button" class="btn btn-danger btn-sm delete-product-btn"><i class="fas fa-trash"></i></button>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="form-group d-flex align-items-center gap-3 mt-3">
+                                    <button type="button" id="add-product-btn" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Add Product Row
+                                    </button>
+                                    <button type="button" class="btn btn-success" data-toggle="modal" data-target="#addProductModal">
+                                        <i class="fas fa-box"></i> Create New Product
                                     </button>
                                 </div>
 
-                                <div id="diameter-container" class="mt-3">
-                                    <!-- Default Diameter Section -->
-                                    <div class="diameter-section">
+                                <hr>
+                                <div class="row mt-4">
+                                    <div class="col-md-12">
                                         <div class="form-group">
-                                            <label for="diameter_name1">Diameter Type Name 1</label>
-                                            <input type="text" name="diameter_name1" class="form-control" value="{{ old('diameter_name1', $invoice->diameter_name1 ?? '')}}">
+                                            <label>Discount Rate (%)</label>
+                                            <input type="number" id="discount_rate" name="discount_rate" class="form-control" value="{{ old('discount_rate', $invoice->discount_rate ?? '0') }}" step="any">
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="diameter">Diameter 1</label>
-                                            <input type="text" name="daimeter1" class="form-control" value="{{ old('daimeter1', $invoice->daimeter1 ?? '') }}">
+                                            <label>Amount (Before Tax)</label>
+                                            <input type="text" id="before_Tax_Amount" name="before_Tax_Amount" class="form-control" readonly value="{{ old('before_Tax_Amount', $invoice->before_Tax_Amount ?? '') }}">
                                         </div>
 
-                                        <div class="form-group">
-                                            <label for="quantity">Quantity 1</label>
-                                            <input type="text" name="quantity1" class="form-control"value="{{ old('quantity1', $invoice->quantity1 ?? '') }}">
+                                        <div class="form-group d-flex align-items-center">
+                                            <input type="checkbox" name="tax_invoice" id="show-tax" class="tax_invoice mr-2" {{ old('tax_invoice', $invoice->tax_invoice ?? false) ? 'checked' : '' }}>
+                                            <label for="show-tax" class="mb-0">Apply Tax (GST)</label>
+                                        </div>
+
+                                        <div id="tax-section" class="hidden p-3 bg-light border rounded">
+                                            <div class="form-group" id="dc_number_container">
+                                                <label>DC Number</label>
+                                                <input type="number" id="dc_number" name="dc_number" class="form-control" value="{{ old('dc_number', $dcNumber) }}">
+                                            </div>
+
+                                            <div id="cgst-sgst-group" class="hidden">
+                                                <label>CGST (2.5%)</label>
+                                                <input type="number" id="cgst" name="cgst" class="form-control" readonly value="{{ old('cgst', $invoice->cgst ?? '') }}">
+                                                <label class="mt-2">SGST (2.5%)</label>
+                                                <input type="number" id="sgst" name="sgst" class="form-control" readonly value="{{ old('sgst', $invoice->sgst ?? '') }}">
+                                            </div>
+
+                                            <div id="igst-group" class="hidden">
+                                                <label>IGST (5%)</label>
+                                                <input type="number" id="igst" name="igst" class="form-control" readonly value="{{ old('igst', $invoice->igst ?? '') }}">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group mt-3">
+                                            <label><strong>Final Amount (Inc. Tax)</strong></label>
+                                            <input type="text" id="after_Tax_Amount" name="after_Tax_Amount" class="form-control font-weight-bold" readonly value="{{ old('after_Tax_Amount', $invoice->after_Tax_Amount ?? '') }}">
                                         </div>
                                     </div>
-
-                                    <!-- Placeholder for the heading that appears below the first form -->
-                                    <div id="heading-placeholder"></div>
-
-                                    <!-- Container for Additional Diameter Sections -->
-                                    <div id="additional-diameters"></div>
-                                </div>
-                            </div>
-
-                             {{-- i want to implements checkbox for this section --}}
-                             <h4>Select any one option:</h4>
-                                <div class="radio-container">
-                                    <label>
-                                        <input type="radio" id="comp" name="options" value="comp"
-                                                onclick="toggleFields()"
-                                                {{ old('options', $invoice->options ?? 'comp') == 'comp' ? 'checked' : '' }}>
-                                        Compact
-                                    </label>
-                                    <label>
-                                        <input type="radio" id="cal" name="options" value="cal"
-                                                onclick="toggleFields()"
-                                                {{ old('options', $invoice->options ?? 'comp') == 'cal' ? 'checked' : '' }}>
-                                        Calendar
-                                    </label>
-
-                                    <div id="comp_cal_cm_container" class="{{ old('options', $invoice->options ?? 'comp') == 'comp' || old('options', $invoice->options ?? 'cal') == 'cal' ? '' : 'hidden' }} inline-input">
-                                        <label id="valueLabel" for="comp_cal_cm">
-                                            {{ old('options', $invoice->options ?? 'comp') == 'comp' ? 'Compact Value' : 'Calendar Value' }}
-                                        </label>
-                                        <input type="text" id="comp_cal_cm" name="comp_cal_cm"
-                                                value="{{ old('comp_cal_cm', $invoice->comp_cal_cm ?? '') }}">
-                                    </div>
                                 </div>
 
-                            <div class="form-group mt-4">
-                                <label for="dc_number">DC Number</label>
-                                <input type="number" id="dc_number" name="dc_number" class="form-control" placeholder="Enter dc number" required value="{{ old('dc_number', $newDcNumber) }}">
-                            </div>
-
-
-                            <div class="form-group mt-4">
-                                <label for="notes">Notes</label>
-                                <textarea id="notes" name="notes" class="form-control" placeholder="Enter notes" rows="4">{{ old('notes', $invoice->notes ?? '') }}</textarea>
-                            </div>
-
-
-                             <div class="form-group add mt-5">
-                                <input type="radio" id="default_address" name="address_type" value="false" class="address-option-radio" checked>
-                                <label for="default_address">Default Address</label>
-
-                                <input type="radio" id="shipping_new_address" name="address_type" value="true" class="address-option-radio">
-                                <label for="shipping_new_address">Add New Shipping Address</label>
-                            </div>
-
-
-                            <div class="form-group" id="shipping-address-container" style="display: none;">
-                                <label for="shipping_name">Buyer Name (Bill To)</label>
-                                <input type="text" id="shipping_name" name="shipping_name" class="form-control" placeholder="Enter buyer name"
-                                       value="{{ old('shipping_name', $invoice->shipping_name ?? '') }}">
-
-                                <label for="shipping_address">Shipping Address</label>
-                                <textarea id="shipping_address" name="shipping_address" class="form-control" placeholder="Enter shipping address details">{{ old('shipping_address', $invoice->shipping_address ?? '') }}</textarea>
-
-                                <label for="shipping_city_name" class="form-label mt-3">City</label>
-                                <select id="shipping_city_name" name="shipping_city_name" class="form-control">
-                                    <option value="">Select City</option>
-                                    @foreach($cities as $city_name)
-                                        <option value="{{ $city_name }}" {{ old('shipping_city_name', $invoice->shipping_city_name ?? '') == $city_name ? 'selected' : '' }}>
-                                            {{ $city_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-
-                                <label for="shipping_city_state" class="form-label mt-3">State</label>
-                                <select id="shipping_city_state" name="shipping_city_state" class="form-control">
-                                    <option value="">Select State</option>
-                                    @foreach($states as $state)
-                                        <option value="{{ $state }}" {{ old('shipping_city_state', $invoice->shipping_city_state ?? '') == $state ? 'selected' : '' }}>
-                                            {{ $state }}
-                                        </option>
-                                    @endforeach
-                                </select>
-
-                                <label for="shipping_gstNo" class="form-label mt-4">Shipping GST Number</label>
-                                <input type="text" id="shipping_gstNo" name="shipping_gstNo" placeholder="Enter Shipping GST number"
-                                       value="{{ old('shipping_gstNo', $invoice->shipping_gstNo ?? '') }}">
-
-                                <label for="shipping_phoneNumber" class="form-label mt-3">Shipping Phone Number</label>
-                                <input type="tel" id="shipping_phoneNumber" name="shipping_phoneNumber" placeholder="Enter shipping phone number"
-                                       value="{{ old('shipping_phoneNumber', $invoice->shipping_phoneNumber ?? '') }}">
-                            </div>
-
-                            <div class="form-group">
-                                <button type="button" id="add-product-btn" class="btn btn-primary">Add Product</button>
-                            </div>
-
-                            <div class="row mt-5">
-                                <div class="col-lg-6">
-                                    <div class="form-group">
-                                        <label for="total_roll">Total Roll</label>
-                                        <input type="number" id="total_roll" name="total_roll" class="form-control" placeholder="Enter Total Roll"
-                                               value="{{ old('total_roll', $invoice->total_roll ?? '') }}" required>
-                                    </div>
+                                <div class="form-group text-center mt-5">
+                                    <button type="submit" class="btn btn-primary btn-lg px-5">{{ isset($invoice) ? 'Update Invoice' : 'Save Invoice' }}</button>
                                 </div>
-
-                                <div class="col-lg-6">
-                                    <div class="form-group">
-                                        <label for="total_weight">Total Weight</label>
-                                        <input type="number" id="total_weight" name="total_weight" class="form-control" placeholder="Enter Total Weight"
-                                               value="{{ old('total_weight', $invoice->total_weight ?? '') }}" required>
-                                    </div>
-                                </div>
-                            </div>
-
-
-                            <table id="product-table" class="table">
-                                <thead>
-                                    <tr>
-                                        <th>Sr No</th>
-                                        <th>Product Name</th>
-                                        <th>Roll</th>
-                                        <th>Custom Rate</th>
-                                        <th>Price</th>
-                                        <th>Weight</th>
-                                        <th>Total Amount</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($invoice_product->isEmpty())
-                                        <tr>
-                                            <td>1</td>
-                                            <td>
-                                                <select name="product_name[]" class="form-control product-select" required>
-                                                    <option value="">Select Product</option>
-                                                    @foreach ($product_data as $prod)
-                                                        <option value="{{ $prod->product_name }}">
-                                                            {{ $prod->product_name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </td>
-                                            <td><input type="number" name="roll[]" class="form-control roll-input" value="" required></td>
-                                            <td><input type="checkbox" name="custom_rate[]" class="custom-rate-checkbox"></td>
-                                            <td><input type="tel" name="price[]" class="form-control price-input" value="" required readonly></td>
-                                            <td><input type="number" name="weight[]" class="form-control weight-input" value="" required></td>
-                                            <td><input type="number" name="total_amount[]" class="form-control total-amount-input" value="" readonly></td>
-                                            <td><button type="button" class="btn btn-danger delete-product-btn">Delete</button></td>
-                                        </tr>
-                                    @else
-                                        @foreach ($invoice_product as $index => $product)
-                                            <tr>
-                                                <td>{{ $index + 1 }}</td>
-                                                <td>
-                                                    <select name="product_name[]" class="form-control product-select" required>
-                                                        <option value="">Select Product</option>
-                                                        @foreach ($product_data as $prod)
-                                                            <option value="{{ $prod->product_name }}"
-                                                                {{ (old("product_name.$index") == $prod->id || $product->product_name == $prod->product_name) ? 'selected' : '' }}>
-                                                                {{ $prod->product_name }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </td>
-                                                <td><input type="number" name="roll[]" class="form-control roll-input" value="{{ old("roll.$index", $product->roll) }}" required></td>
-                                                <td><input type="checkbox" name="custom_rate[]" class="custom-rate-checkbox" style="margin: 10px 35px;" {{ old("custom_rate.$index", $product->custom_rate) ? 'checked' : '' }}></td>
-                                                <td><input type="number" name="price[]" class="form-control price-input" value="{{ old("price.$index", $product->price) }}" ></td>
-                                                <td><input type="number" name="weight[]" class="form-control weight-input" value="{{ old("weight.$index", $product->weight) }}" ></td>
-                                                <td><input type="number" name="total_amount[]" class="form-control total-amount-input" value="{{ old("total_amount.$index", $product->total_amount) }}" readonly></td>
-                                                <td><button type="button" class="btn btn-danger delete-product-btn">Delete</button></td>
-                                            </tr>
-                                        @endforeach
-                                    @endif
-                                </tbody>
-                            </table>
-
-
-
-
-                            <div class="form-group">
-                                <label for="before_Tax_Amount">Total Amount Without Tax</label>
-                                <input type="text" id="before_Tax_Amount" name="before_Tax_Amount" class="form-control" value="{{ $invoice->before_Tax_Amount ?? '' }}" readonly>
-                            </div>
-
-
-                            <div class="form-group vol">
-                                <label for="show-tax">Tax Invoice</label>
-                                <input type="checkbox" name="tax_invoice" id="show-tax" class="tax_invoice" {{ old('tax_invoice', $invoice->tax_invoice) ? 'checked' : '' }}>
-                            </div>
-
-
-                            <div class="form-group">
-                                <div class="form-group" id="tax-inputs" class="{{ old('tax_invoice') ? '' : 'hidden' }}">
-                                    <div id="cgst-sgst-group" class="{{ old('tax_invoice') && (old('cgst') || old('sgst')) ? '' : 'hidden' }}">
-                                        <label for="cgst">CGST</label>
-                                        <input type="number" id="cgst" name="cgst" class="form-control"
-                                            placeholder="Enter CGST rate" value="{{ old('cgst', $invoice->cgst) }}" readonly><br>
-
-                                        <label for="sgst">SGST</label>
-                                        <input type="number" id="sgst" name="sgst" class="form-control"
-                                            placeholder="Enter SGST rate" value="{{ old('sgst', $invoice->sgst) }}" readonly><br>
-                                    </div>
-
-                                    <div id="igst-group" class="{{ old('tax_invoice') && old('igst') ? '' : 'hidden' }}">
-                                        <label for="igst">IGST</label>
-                                        <input type="number" id="igst" name="igst" class="form-control"
-                                            placeholder="Enter IGST" value="{{ old('igst', $invoice->igst) }}" readonly>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div id="product-group" class="{{ old('product_amount') ? '' : 'hidden' }}">
-                                <input type="number" id="product_amount" name="product_amount"
-                                    class="form-control" value="{{ old('product_amount') }}" readonly><br>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="after_Tax_Amount">Total Amount With Tax</label>
-                                <input type="text" id="after_Tax_Amount" name="after_Tax_Amount" class="form-control"
-                                    value="{{ old('after_Tax_Amount', $invoice->after_Tax_Amount) }}" readonly>
-                            </div>
-
-                            {{-- <div class="form-group">
-                        <label for="total_amount">Total Amount</label>
-                        <input type="text" id="total_amount" name="total_amount" class="form-control"
-                            placeholder="Enter total amount details" required readonly>
-                    </div> --}}
-
-                            <div class="form-group">
-                                <button type="submit" value="submit" class="btn btn-primary">Update</button>
-                            </div>
-                        </form>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <footer class="footer">
-            <div class="social-icons">
-                <a href="https://www.facebook.com/cxrana" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-                <a href="https://twitter.com/cxrana" class="social-icon"><i class="fab fa-twitter"></i></a>
-                <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
-                <a href="https://www.linkedin.com/in/ahrana/" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+        <div class="modal fade" id="addProductModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">Create New Product</h5>
+                        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                    </div>
+                    <form id="newProductForm">
+                        @csrf
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>Product Name *</label>
+                                <input type="text" name="product_name" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea name="product_description" class="form-control"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>HSN Code</label>
+                                <input type="text" name="hsn_code" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Price (₹) *</label>
+                                <input type="number" name="product_amount" class="form-control" step="any" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-success">Save</button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            {{-- <p class="footer-text">Designed by <i class="fas fa-heart"></i> SNM Techcraft Innovation</p> --}}
+        </div>
+
+        <footer class="footer" style="bottom: 0; width: 100%; text-align: center; padding: 10px 0; background-color: #f8f9fa;">
+            <p class="footer-text">Designed by <i class="fas fa-heart"></i> SNM Techcraft Innovation</p>
         </footer>
 
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-        <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
         <script>
-            $(document).ready(function() {
-                // Automatically hide success and error messages after 3 seconds
-                if ($('.alert-success').length > 0) {
-                    setTimeout(function() {
-                        $('.alert-success').fadeOut('slow');
-                    }, 5000);
-                }
-                if ($('.alert-danger').length > 0) {
-                    setTimeout(function() {
-                        $('.alert-danger').fadeOut('slow');
-                    }, 5000);
-                }
+    // GLOBAL VARIABLES
+    let products = @json($product_data);
+    let productCounter = $('#product-table tbody tr').length + 1;
 
- // Update product price based on selected product
-        $('#product_id').change(function() {
-            var productId = $(this).val(); // Get the selected product ID
+    $(document).ready(function() {
+        // Initialize on page load
+        initializePage();
+        
+        // --- 1. INITIALIZATION ---
+        function initializePage() {
+            // Set initial states
+            checkTaxVisibility();
+            checkAddressVisibility();
+            toggleProcessOptions();
+            
+            // Initialize product calculations (use new engine)
+            // calculateWeightDistribution();
+            
+            // Recalculate all row totals (in case values already stored)
+            $('#product-table tbody tr').each(function() {
+                calculateRowTotal($(this));
+            });
+            
+            // Calculate final totals (discount + GST)
+            calculateFinalTotals();
+        }
+
+        // --- 2. CLIENT SEARCH ---
+        $('#firmSearch').on('input', function() {
+            let query = $(this).val().trim();
+            let $suggestions = $('#client-suggestions');
+            
+            if (query.length < 2) {
+                $suggestions.hide().empty();
+                return;
+            }
 
             $.ajax({
-                url: '/get_productJson/' + productId, // URL to your Laravel route/controller method
+                url: "{{ route('searchFirmName') }}",
                 method: 'GET',
-                success: function(response) {
-                    var productPrice = response.product_amount; // Assuming the response contains product details
-                    $('#product_amount').val(productPrice); // Update the product amount field
-                    var quantity = $('#quantity').val();
-                    var beforeTaxAmount = productPrice * 0;
-                    $('#before_Tax_Amount').val(beforeTaxAmount); // Update the before tax amount
-                    calculateTotalAmount();
-                },
-                error: function(xhr, status, error) {
-                    console.error(error);
+                data: { query: query },
+                success: function(data) {
+                    $suggestions.empty();
+                    
+                    if (data.length === 0) {
+                        $suggestions.append('<a class="list-group-item disabled">No results found</a>');
+                    } else {
+                        data.forEach(client => {
+                            $suggestions.append(`
+                                <a href="#" class="list-group-item list-group-item-action client-item"
+                                   data-id="${client.id}"
+                                   data-name="${client.client_firmName}"
+                                   data-city="${client.client_city}"
+                                   data-state="${client.client_state}">
+                                   ${client.client_firmName} - ${client.client_city}
+                                </a>
+                            `);
+                        });
+                    }
+                    $suggestions.show();
                 }
             });
         });
 
-
-        // Calculate total amount when quantity is changed
-        $('#quantity').on('input', function() {
-            var productPrice = $('#product_amount').val();
-            var quantity = $(this).val();
-            var beforeTaxAmount = productPrice * quantity;
-            $('#before_Tax_Amount').val(beforeTaxAmount); // Update the before tax amount
-            calculateTotalAmount();
+        // Client selection
+        $(document).on('click', '.client-item', function(e) {
+            e.preventDefault();
+            $('#firmSearch').val($(this).data('name'));
+            $('#client_id').val($(this).data('id'));
+            $('#client_city').val($(this).data('city'));
+            $('#client_state').val($(this).data('state'));
+            $('#client-suggestions').hide().empty();
+            
+            checkTaxVisibility();
+            calculateFinalTotals();
         });
 
-        // Calculate total amount and apply taxes if checkbox is checked
-        $('#show-tax').change(function() {
+        // Hide suggestions on outside click
+        $(document).click(function(e) {
+            if (!$(e.target).closest('.position-relative').length) {
+                $('.suggestions').hide().empty();
+            }
+        });
+
+        // --- 3. PRODUCT SEARCH ---
+        $(document).on('keyup', '.product-search', function() {
+            const query = $(this).val().toLowerCase().trim();
+            const $suggestions = $(this).siblings('.suggestions');
+            
+            $suggestions.empty().show();
+            
+            if (query.length < 1) {
+                $suggestions.hide();
+                return;
+            }
+
+            let filtered = products.filter(p => 
+                p.product_name.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                $suggestions.append(
+                    `<div class="list-group-item text-muted">No results found</div>`
+                );
+                return;
+            }
+
+            filtered.slice(0, 10).forEach(p => {
+                const safeName = $('<div>').text(p.product_name).html();
+                
+                $suggestions.append(`
+                    <a href="#"
+                       class="list-group-item list-group-item-action product-item"
+                       data-id="${p.id}"
+                       data-name="${encodeURIComponent(p.product_name)}"
+                       data-price="${p.product_amount}">
+                        ${safeName} - ₹${p.product_amount}
+                    </a>
+                `);
+            });
+        });
+
+        // Product selection
+        $(document).on('click', '.product-item', function(e) {
+            e.preventDefault();
+            const row = $(this).closest('tr');
+            const productName = decodeURIComponent($(this).data('name'));
+            const price = $(this).data('price');
+            const id = $(this).data('id');
+
+            row.find('.product-search').val(productName);
+            row.find('.product-id').val(id);
+            row.find('.original-price').val(price);
+            
+            // If custom rate is not checked, set price
+            if(!row.find('.custom-rate-checkbox').is(':checked')){
+                row.find('.price-input').val(price);
+            }
+            
+            row.find('.suggestions').empty().hide();
+            // calculateWeightDistribution();
+        });
+
+        // --- 4. ADD/REMOVE ROWS ---
+        $('#add-product-btn').on('click', function() {
+            if (productCounter > 15) {
+                alert('Maximum 15 products allowed.');
+                return;
+            }
+
+            const row = `
+            <tr>
+                <td data-label="Sr No">${productCounter}</td>
+                <td data-label="Product Name" class="position-relative">
+                    <input type="text" name="product_name[]" class="form-control product-search" placeholder="Search Product" autocomplete="off">
+                    <div class="suggestions list-group"></div>
+                    <input type="hidden" name="product_id[]" class="product-id">
+                    <input type="hidden" class="original-price">
+                </td>
+                <td data-label="Roll">
+                    <input type="number" name="roll[]" class="form-control roll-input" required>
+                </td>
+                <td data-label="Custom Rate" class="text-center">
+                    <input type="checkbox" name="custom_rate[]" class="custom-rate-checkbox">
+                </td>
+                <td data-label="Price">
+                    <input type="number" name="price[]" class="form-control price-input" step="any" readonly>
+                </td>
+                <td data-label="Weight">
+                    <div class="d-flex align-items-center">
+                        <input type="number" name="weight[]" class="form-control weight-input auto-filled" required min="0" step="any" readonly>
+                        <div class="ml-2">
+                            <input type="checkbox" class="custom-weight-checkbox" title="Manual Weight">
+                        </div>
+                    </div>
+                </td>
+                <td data-label="Total Amount">
+                    <input type="number" name="total_amount[]" class="form-control total-amount-input" readonly>
+                </td>
+                <td data-label="Action">
+                    <button type="button" class="btn btn-danger btn-sm delete-product-btn">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>`;
+
+            $('#product-table tbody').append(row);
+            productCounter++;
+            renumberRows();
+            calculateWeightDistribution();
+        });
+
+        // Delete row
+        $(document).on('click', '.delete-product-btn', function() {
+            $(this).closest('tr').remove();
+            renumberRows();
+            calculateWeightDistribution();
+        });
+        // =========================================
+        // ✅ FORCE 3-DECIMAL FORMAT FOR ALL WEIGHTS
+        // =========================================
+        function formatAllWeightsTo3Decimal() {
+            $('.weight-input').each(function () {
+                let val = parseFloat($(this).val());
+                if (!isNaN(val)) {
+                    $(this).val(val.toFixed(3));
+                }
+            });
+        }
+        
+        // ✅ PAGE LOAD PAR DB WEIGHTS KO FORMAT KARO
+        $(document).ready(function () {
+            formatAllWeightsTo3Decimal();
+        });
+        
+        // ✅ USER MANUAL INPUT PAR BHI 3 DECIMAL FIX
+        $(document).on('blur', '.weight-input', function () {
+            let val = parseFloat($(this).val());
+            if (!isNaN(val)) {
+                $(this).val(val.toFixed(3));
+            }
+        
+            // Row + total update
+            const row = $(this).closest('tr');
+            calculateRowTotal(row);
+            updateBeforeTaxTotal();
+        });
+
+        function renumberRows() {
+            $('#product-table tbody tr').each(function(i) {
+                $(this).find('td:first').text(i + 1);
+                $(this).find('td:first').attr('data-label', 'Sr No');
+            });
+            productCounter = $('#product-table tbody tr').length + 1;
+        }
+
+        // --- 5. CHECKBOX LOGIC ---
+        // Custom Rate toggle
+        $(document).on('change', '.custom-rate-checkbox', function() {
+            const row = $(this).closest('tr');
+            const priceInput = row.find('.price-input');
+            const originalPrice = row.find('.original-price').val();
+
             if ($(this).is(':checked')) {
-                $('#cgst-sgst-group').removeClass('hidden');
-                calculateTotalAmount();
-                updateTaxInputs();
+                priceInput.prop('readonly', false).focus();
             } else {
-                $('#cgst-sgst-group').addClass('hidden');
-                $('#after_Tax_Amount').val($('#before_Tax_Amount').val()); // If checkbox is unchecked, total amount is same as before tax amount
+                priceInput.prop('readonly', true).val(originalPrice);
+            }
+            calculateRowTotal(row);
+            updateBeforeTaxTotal();
+        });
+
+        // Custom Weight toggle
+        $(document).on('change', '.custom-weight-checkbox', function() {
+            const row = $(this).closest('tr');
+            const weightInput = row.find('.weight-input');
+
+            if ($(this).is(':checked')) {
+                weightInput.prop('readonly', false).removeClass('auto-filled').focus();
+            } else {
+                weightInput.prop('readonly', true).addClass('auto-filled');
+                // calculateWeightDistribution();
             }
         });
 
-        $(document).ready(function() {
-    // Event listener for client selection change
-    $('#client_id').change(function() {
-        // Clear all previous details
-        $('#product_id').val('');
-        $('#product_amount').val('');
-        $('#quantity').val('');
-        $('#before_Tax_Amount').val('');
-        $('#after_Tax_Amount').val('');
-        $('#cgst').val('');
-        $('#sgst').val('');
-        $('#igst').val('');
-        $('#show-tax').prop('checked', false);
+        // --- 6. CORE CALCULATION ENGINE (ADD-FILE STYLE) ---
+        // Wrapper (backward compatible calls)
+        function updateWeightFields() {
+            calculateWeightDistribution();
+        }
 
-        // Hide tax input fields
-        $('#cgst-sgst-group').addClass('hidden');
-        $('#igst-group').addClass('hidden');
-    });
-});
-        // Function to calculate total amount with taxes
+        // Event listeners
+        $('#total_roll, #total_weight').on('input', calculateWeightDistribution);
+        $(document).on('input', '.roll-input', calculateWeightDistribution);
 
-        function calculateTotalAmount() {
-            var beforeTaxAmount = parseFloat($('#before_Tax_Amount').val());
-            var cgst_temp = 0;
-            var igst_temp = 0;
-            var sgst_temp = 0;
-            var totalAmount = 0;
+        $(document).on('input', '.weight-input', function() {
+            if ($(this).closest('tr').find('.custom-weight-checkbox').is(':checked')) {
+                calculateRowTotal($(this).closest('tr'));
+                updateBeforeTaxTotal();
+            }
+        });
+        
+        $(document).on('input', '.price-input', function() {
+            calculateRowTotal($(this).closest('tr'));
+            updateBeforeTaxTotal();
+        });
 
-            var selectedClient = $('#client_id').find(':selected');
-            var clientAddress = selectedClient.data('city');
+        // Main weight distribution function (same logic as Add file)
+        function calculateWeightDistribution() {
+            const totalRoll = parseFloat($('#total_roll').val()) || 0;
+            const totalWeight = parseFloat($('#total_weight').val()) || 0;
+            
+            const rows = $('#product-table tbody tr');
+            if (rows.length === 0) return;
+            
+            // Calculate custom weights totals
+            let customWeightTotal = 0;
+            let customRollTotal = 0;
+            
+            rows.each(function() {
+                const row = $(this);
+                const roll = parseFloat(row.find('.roll-input').val()) || 0;
+                
+                if (row.find('.custom-weight-checkbox').is(':checked')) {
+                    const weight = parseFloat(row.find('.weight-input').val()) || 0;
+                    customWeightTotal += weight;
+                    customRollTotal += roll;
+                }
+            });
+            
+            // Calculate remaining for auto distribution
+            const remainingWeight = Math.max(0, totalWeight - customWeightTotal);
+            const remainingRoll = Math.max(0, totalRoll - customRollTotal);
+            
+            // Distribute remaining weight among auto rows
+            rows.each(function() {
+                const row = $(this);
+                const roll = parseFloat(row.find('.roll-input').val()) || 0;
+                
+                // Skip custom weight rows
+                if (row.find('.custom-weight-checkbox').is(':checked')) {
+                    calculateRowTotal(row);
+                    return;
+                }
+                
+                // Calculate weight for auto rows
+                let weight = 0;
+                if (remainingRoll > 0) {
+                    weight = (roll / remainingRoll) * remainingWeight;
+                }
+                
+                // Set weight with 3 decimal places
+                row.find('.weight-input').val(weight.toFixed(3));
+                
+                // Calculate row total
+                calculateRowTotal(row);
+            });
+            
+            // Update grand total
+            updateBeforeTaxTotal();
+        }
 
-            // alert(">>>>>",clientAddress);
+        // Calculate individual row total
+        function calculateRowTotal(row) {
+            const price = parseFloat($(row).find('.price-input').val()) || 0;
+            const weight = parseFloat($(row).find('.weight-input').val()) || 0;
+            const total = price * weight;
+            
+            $(row).find('.total-amount-input').val(total.toFixed(2));
+        }
+
+        // Update before tax total
+        function updateBeforeTaxTotal() {
+            let total = 0;
+            $('.total-amount-input').each(function() {
+                total += parseFloat($(this).val()) || 0;
+            });
+            
+            $('#before_Tax_Amount').val(total.toFixed(3));
+            calculateFinalTotals();
+        }
+
+        // --- 7. TAX & DISCOUNT LOGIC ---
+        $('#discount_rate, #show-tax').on('input change', calculateFinalTotals);
+
+        function calculateFinalTotals() {
+            let originalAmount = parseFloat($('#before_Tax_Amount').val()) || 0;
+            let discountRate = parseFloat($('#discount_rate').val()) || 0;
+
+            // Apply discount
+            let discountAmount = (originalAmount * discountRate) / 100;
+            let afterDiscount = originalAmount - discountAmount;
+
+            $('#before_Tax_Amount').val(afterDiscount.toFixed(3));
+
+            // If tax invoice not selected
+            if (!$('#show-tax').is(':checked')) {
+                $('#after_Tax_Amount').val(afterDiscount.toFixed(3));
+                $('#cgst').val('');
+                $('#sgst').val('');
+                $('#igst').val('');
+                return;
+            }
+
+            // Tax calculations on discounted amount
+            let cgst = 0, sgst = 0, igst = 0;
+            let finalAmount = afterDiscount;
+
+            const state = ($('#client_state').val() || '').toLowerCase();
+
+            if (state.includes('gujarat')) {
+                cgst = afterDiscount * 0.025;
+                sgst = afterDiscount * 0.025;
+
+                $('#cgst').val(cgst.toFixed(3));
+                $('#sgst').val(sgst.toFixed(3));
+                $('#igst').val('');
+
+                finalAmount += cgst + sgst;
+            } else {
+                igst = afterDiscount * 0.05;
+
+                $('#igst').val(igst.toFixed(3));
+                $('#cgst').val('');
+                $('#sgst').val('');
+
+                finalAmount += igst;
+            }
+
+            $('#after_Tax_Amount').val(finalAmount.toFixed(3));
+        }
+
+        function checkTaxVisibility() {
             if ($('#show-tax').is(':checked')) {
-                if (clientAddress && clientAddress.toLowerCase().includes("ahmedabad")) {
-                       // Calculate CGST and SGST only if checkbox is checked
-                    cgst_temp = beforeTaxAmount * 0.025; // Assuming 2.5% CGST
-                    sgst_temp = beforeTaxAmount * 0.025; // Assuming 2.5% SGST
-                    $('#cgst').val(cgst_temp.toFixed(2));
-                    $('#sgst').val(sgst_temp.toFixed(2));
-                    totalAmount = beforeTaxAmount + cgst_temp + sgst_temp;
-
-                }else{
-                    igst_temp = beforeTaxAmount * 0.05; // Assuming 5% IGST
-                    $('#igst').val(igst_temp.toFixed(2));
-                    totalAmount = beforeTaxAmount + igst_temp;
-
-                }
-                updateTaxInputs();
-            }
-            $('#after_Tax_Amount').val(totalAmount.toFixed(2)); // Set total amount with taxes
-        }
-        function updateTaxInputs() {
-                    var selectedClient = $('#client_id').find(':selected');
-                    var clientAddress = selectedClient.data('city');
-                    var cgstSgstGroup = $('#cgst-sgst-group');
-                    var igstGroup = $('#igst-group');
-
-                    if (clientAddress && clientAddress.toLowerCase().includes("ahmedabad")) {
-                        cgstSgstGroup.removeClass('hidden');
-                        igstGroup.addClass('hidden');
-                    } else {
-                        cgstSgstGroup.addClass('hidden');
-                        igstGroup.removeClass('hidden');
-                    }
-                }
-    });
-
-    ////// Add Invoice Product Module  /////
-
-    document.addEventListener('DOMContentLoaded', function () {
-    let productCounter = 2; // Start counter at 2 since there's already one row
-    const productTableBody = document.querySelector('#product-table tbody');
-    const addProductBtn = document.getElementById('add-product-btn');
-
-    // Function to calculate total amount for a single row
-    function calculateTotalAmount(row) {
-        const price = parseFloat(row.querySelector('.price-input').value) || 0;
-        const roll = parseFloat(row.querySelector('.roll-input').value) || 0;
-        const weight = parseFloat(row.querySelector('.weight-input').value) || 0;
-        const totalAmount = price * weight;
-        row.querySelector('.total-amount-input').value = totalAmount.toFixed(2);
-
-        // Update total amount without tax
-        updateTotalAmountWithoutTax();
-    }
-
-    // Function to update total amount without tax
-    function updateTotalAmountWithoutTax() {
-        let totalAmountWithoutTax = 0;
-        document.querySelectorAll('.total-amount-input').forEach(function (input) {
-            totalAmountWithoutTax += parseFloat(input.value) || 0;
-        });
-        document.getElementById('before_Tax_Amount').value = totalAmountWithoutTax.toFixed(2);
-    }
-
-    // Event listener for product selection change
-    productTableBody.addEventListener('change', function (e) {
-        const target = e.target;
-        if (target.classList.contains('product-select')) {
-            const selectedOption = target.options[target.selectedIndex];
-            const price = selectedOption.getAttribute('data-price');
-            const priceInput = target.closest('tr').querySelector('.price-input');
-            priceInput.value = price;
-
-            // Calculate total amount when product changes
-            calculateTotalAmount(target.closest('tr'));
-        } else if (target.classList.contains('custom-rate-checkbox')) {
-            handleCustomRateCheckboxChange(target);
-        }
-    });
-
-    // Event listener for roll and weight input changes
-    productTableBody.addEventListener('input', function (e) {
-        const target = e.target;
-        if (target.classList.contains('roll-input') || target.classList.contains('weight-input')) {
-            calculateTotalAmount(target.closest('tr'));
-        }
-    });
-
-    // Function to handle checkbox change event
-    function handleCustomRateCheckboxChange(checkbox) {
-        const row = checkbox.closest('tr');
-        const priceInput = row.querySelector('.price-input');
-        priceInput.readOnly = !checkbox.checked; // Toggle readonly attribute
-        if (!checkbox.checked) {
-            updatePriceAndTotalAmount(row); // Update price if unchecked
-        }
-    }
-
-    // Function to update price and total amount
-    function updatePriceAndTotalAmount(row) {
-        const productSelect = row.querySelector('.product-select');
-        const selectedOption = productSelect.options[productSelect.selectedIndex];
-        const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
-        const priceInput = row.querySelector('.price-input');
-        if (priceInput.readOnly) {
-            priceInput.value = price;
-        }
-        calculateTotalAmount(row);
-    }
-
-    // Function to add a new product row
-    function addProductRow() {
-        const newRow = document.createElement('tr');
-        newRow.innerHTML =
-            `<td>${productCounter}</td>
-            <td>
-                <select name="product_name[]" class="form-control product-select" required>
-                    <option value="">Select Product</option>
-                    @foreach ($product_data as $product)
-                        <option value="{{ $product->product_name }}" data-price="{{ $product->product_amount }}">{{ $product->product_name }}</option>
-                    @endforeach
-                </select>
-            </td>
-            <td><input type="number" name="roll[]" class="form-control roll-input" required></td>
-            <td><input type="checkbox" name="custom_rate[]" class="custom-rate-checkbox" style="margin: 10px 35px;"></td>
-            <td><input type="tel" name="price[]" class="form-control price-input" required readonly></td>
-            <td><input type="number" name="weight[]" class="form-control weight-input" required min="0" step="any"></td>
-            <td><input type="number" name="total_amount[]" class="form-control total-amount-input" readonly></td>
-            <td><button type="button" class="btn btn-danger delete-product-btn">Delete</button></td>
-        `;
-        productTableBody.appendChild(newRow);
-        updatePriceAndTotalAmount(newRow); // Update price and total amount for the new row
-        productCounter++;
-    }
-
-    // Event listener for adding a new product row
-    addProductBtn.addEventListener('click', function () {
-        const maxRows = 10; // Set maximum number of rows
-        if (productCounter < maxRows) { // Check if maximum rows limit is not reached
-            addProductRow();
-        } else {
-            alert('Maximum number of rows reached.');
-        }
-    });
-
-    // Event listener for deleting a product row
-    productTableBody.addEventListener('click', function (e) {
-        const target = e.target;
-        if (target.classList.contains('delete-product-btn')) {
-            const row = target.closest('tr');
-            row.remove();
-            productCounter--; // Decrease counter when row is deleted
-            updateRowNumbers(); // Update row numbers after deletion
-            updateTotalAmountWithoutTax(); // Update total amount without tax
-        }
-    });
-
-    // Function to update row numbers after deletion
-    function updateRowNumbers() {
-        const rows = productTableBody.querySelectorAll('tr');
-        rows.forEach((row, index) => {
-            row.querySelector('td').innerText = index + 1;
-        });
-    }
-
-    // Initialize the first row
-    updatePriceAndTotalAmount(productTableBody.querySelector('tr'));
-
-    // Calculate and update weight fields based on total_weight and total_roll
-    document.getElementById('total_roll').addEventListener('input', function () {
-        updateWeightFields();
-    });
-
-    document.getElementById('total_weight').addEventListener('input', function () {
-        updateWeightFields();
-    });
-
-    function updateWeightFields() {
-        const totalRoll = parseFloat(document.getElementById('total_roll').value) || 0;
-        const totalWeight = parseFloat(document.getElementById('total_weight').value) || 0;
-
-        if (totalRoll > 0) {
-            const weightPerRoll = totalWeight / totalRoll;
-            document.querySelectorAll('.roll-input').forEach(function (input) {
-                if (input.value) {
-                    const roll = parseFloat(input.value) || 0;
-                    const weightInput = input.closest('tr').querySelector('.weight-input');
-                    weightInput.value = (roll * weightPerRoll).toFixed(2);
-                    calculateTotalAmount(input.closest('tr'));
-                }
-            });
-        }
-    }
-
-
-    // Update weight fields when roll inputs change
-    productTableBody.addEventListener('input', function (e) {
-        if (e.target.classList.contains('roll-input')) {
-            updateWeightFields();
-        }
-    });
-});
-
-      // Function to handle the visibility of the shipping address fields
-      document.addEventListener('DOMContentLoaded', function() {
-    const defaultAddressRadio = document.getElementById('default_address');
-    const newAddressRadio = document.getElementById('shipping_new_address');
-    const shippingAddressContainer = document.getElementById('shipping-address-container');
-
-    function resetShippingAddressFields() {
-        document.getElementById('shipping_name').value = '';
-        document.getElementById('shipping_address').value = '';
-        document.getElementById('shipping_city_name').selectedIndex = 0;
-        document.getElementById('shipping_city_state').selectedIndex = 0;
-        document.getElementById('shipping_gstNo').value = '';
-        document.getElementById('shipping_phoneNumber').value = '';
-    }
-
-    function handleAddressOptionChange() {
-        if (newAddressRadio.checked) {
-            shippingAddressContainer.style.display = 'block';
-        } else {
-            shippingAddressContainer.style.display = 'none';
-            resetShippingAddressFields();
-        }
-    }
-
-    // Attach event listeners to both radio buttons
-    defaultAddressRadio.addEventListener('change', handleAddressOptionChange);
-    newAddressRadio.addEventListener('change', handleAddressOptionChange);
-
-    // Initialize the form based on the currently selected radio button
-    handleAddressOptionChange();
-});
-
-   // AJAX call to fetch state based on selected city
-   $('#shipping_city_name').change(function() {
-            var stateName = $(this).val();
-
-            $.ajax({
-                url: '/get_city/' + stateName,
-                method: 'GET',
-                success: function(response) {
-                    var stateSelect = $('#shipping_city_state');
-                    stateSelect.empty(); // Clear existing options
-                    if (response.state) {
-                        stateSelect.append('<option value="' + response.state + '">' + response.state + '</option>');
-                    } else {
-                        stateSelect.append('<option value="">No state found</option>');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    console.error(error);
-                }
-            });
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-    const addDiameterButton = document.getElementById('add-diameter');
-    const additionalDiametersContainer = document.getElementById('additional-diameters');
-    const headingPlaceholder = document.getElementById('heading-placeholder');
-
-    // Create an error message element
-    const errorMessage = document.createElement('div');
-    errorMessage.textContent = "You can only add one additional diameter section.";
-    errorMessage.classList.add('alert', 'alert-danger', 'mt-3', 'd-none'); // Bootstrap classes for styling
-    headingPlaceholder.appendChild(errorMessage); // Append it to the heading placeholder
-
-    addDiameterButton.addEventListener('click', function() {
-        // Check if there's already an additional diameter section
-        const existingSections = additionalDiametersContainer.querySelectorAll('.diameter-section');
-
-        if (existingSections.length === 0) {
-            // Create the heading if it doesn't exist yet
-            const heading = document.createElement('h4','mt-4');
-            heading.textContent = "Add Another Diameter Section";
-            // heading.classList.add('mt-4', 'text-success', 'animate__animated', 'animate__fadeInDown');
-            headingPlaceholder.appendChild(heading); // Add it below the first form
-
-            // Create a new diameter section if none exists
-            const newDiameterSection = document.createElement('div');
-            newDiameterSection.classList.add('diameter-section', 'mt-3', 'position-relative');
-
-            newDiameterSection.innerHTML = `
-                <div class="form-group">
-                    <label for="diameter_name2">Diameter Type Name 2</label>
-                    <input type="text" name="diameter_name2" class="form-control" placeholder="Enter diameter type name" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="diameter">Diameter 2</label>
-                    <input type="text" name="daimeter2" class="form-control" placeholder="Enter diameter" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="quantity">Quantity 2</label>
-                    <input type="text" name="quantity2" class="form-control" placeholder="Enter quantity" required>
-                </div>
-
-                <!-- Red X for removing the section -->
-                <button type="button" class="btn btn-danger btn-sm position-absolute" style="top: -30px; right: 23px;" id="remove-diameter">
-                    <i class="fas fa-times"></i> <!-- Font Awesome Cross Icon -->
-                </button>
-            `;
-
-            // Append the new section to the container
-            additionalDiametersContainer.appendChild(newDiameterSection);
-
-            // Add event listener for removing the new section
-            const removeButton = newDiameterSection.querySelector('#remove-diameter');
-            removeButton.addEventListener('click', function() {
-                newDiameterSection.remove();
-                heading.remove(); // Remove the heading as well
-                errorMessage.classList.add('d-none'); // Hide error message when the section is removed
-            });
-
-            errorMessage.classList.add('d-none'); // Hide error message if section is added successfully
-        } else {
-            // Show the error message if an attempt is made to add more than one section
-            errorMessage.classList.remove('d-none');
-        }
-    });
-});
-
-function toggleFields() {
-    const compRadio = document.getElementById('comp');
-    const calRadio = document.getElementById('cal');
-    const compCalCmContainer = document.getElementById('comp_cal_cm_container');
-    const valueLabel = document.getElementById('valueLabel');
-
-    // Show the input field only if one of the radio buttons is checked
-    if (compRadio.checked || calRadio.checked) {
-        compCalCmContainer.classList.remove('hidden');
-
-        // Update the label based on which radio button is checked
-        if (compRadio.checked) {
-            valueLabel.innerText = 'Enter Compact Value:';
-        } else if (calRadio.checked) {
-            valueLabel.innerText = 'Enter Calendar Value:';
-        }
-    } else {
-        // Hide the input field if neither is checked
-        compCalCmContainer.classList.add('hidden');
-    }
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-        const table = document.getElementById('product-table');
-
-        table.addEventListener('change', function (e) {
-            if (e.target.classList.contains('product-select')) {
-                const row = e.target.closest('tr');
-                const selectedOption = e.target.options[e.target.selectedIndex];
-                const priceInput = row.querySelector('.price-input');
-
-                // Set price to product's price if custom rate is unchecked
-                const customRateCheckbox = row.querySelector('.custom-rate-checkbox');
-                if (!customRateCheckbox.checked) {
-                    priceInput.value = selectedOption.getAttribute('data-price');
-                    calculateTotalAmount(row);
-                }
-            }
-        });
-
-        table.addEventListener('click', function (e) {
-            if (e.target.classList.contains('custom-rate-checkbox')) {
-                const row = e.target.closest('tr');
-                const priceInput = row.querySelector('.price-input');
-
-                // Enable or disable price input based on custom rate checkbox
-                if (e.target.checked) {
-                    priceInput.removeAttribute('readonly');
-                    priceInput.value = ''; // Clear the price if custom rate is selected
+                $('#tax-section').removeClass('hidden');
+                $('#dc_number_container').removeClass('hidden');
+                
+                const state = ($('#client_state').val() || '').toLowerCase();
+                if (state.includes('gujarat')) {
+                    $('#cgst-sgst-group').removeClass('hidden');
+                    $('#igst-group').addClass('hidden');
                 } else {
-                    priceInput.setAttribute('readonly', true);
-                    const selectedOption = row.querySelector('.product-select').options[row.querySelector('.product-select').selectedIndex];
-                    priceInput.value = selectedOption.getAttribute('data-price'); // Set price from selected product
+                    $('#cgst-sgst-group').addClass('hidden');
+                    $('#igst-group').removeClass('hidden');
                 }
+            } else {
+                $('#tax-section').addClass('hidden');
+                $('#dc_number_container').addClass('hidden');
+            }
+        }
 
-                calculateTotalAmount(row);
+        // --- 8. UI HELPERS ---
+        // Process options
+        $('input[name="options"]').change(toggleProcessOptions);
+
+        function toggleProcessOptions() {
+            if ($('#comp').is(':checked')) {
+                $('#comp_cal_cm_container').removeClass('hidden');
+                $('#valueLabel').text('Enter Compact Value:');
+            } else if ($('#cal').is(':checked')) {
+                $('#comp_cal_cm_container').removeClass('hidden');
+                $('#valueLabel').text('Enter Calendar Value:');
+            } else {
+                $('#comp_cal_cm_container').addClass('hidden');
+            }
+        }
+
+        // Address toggle
+        $('input[name="address_type"]').change(checkAddressVisibility);
+
+        function checkAddressVisibility() {
+            if ($('#shipping_new_address').is(':checked')) {
+                $('#shipping-address-container').removeClass('hidden');
+            } else {
+                $('#shipping-address-container').addClass('hidden');
+            }
+        }
+
+        // City-state AJAX
+        $('#shipping_city_name').change(function() {
+            let city = $(this).val();
+            if (!city) return;
+            
+            $.get('/get_city/' + encodeURIComponent(city), function(data) {
+                let $state = $('#shipping_city_state');
+                $state.empty();
+                if (data.state) {
+                    $state.append(`<option value="${data.state}" selected>${data.state}</option>`);
+                }
+            }).fail(function() {
+                console.log('Failed to fetch state for city:', city);
+            });
+        });
+
+        // Diameter section
+        $('#add-diameter').click(function() {
+            if ($('#additional-diameters').children().length === 0) {
+                let html = `
+                    <div class="diameter-section position-relative mt-3">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label>Diameter Type Name 2</label>
+                                <input type="text" name="diameter_name2" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label>Diameter 2</label>
+                                <input type="text" name="daimeter2" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label>Quantity 2</label>
+                                <input type="text" name="quantity2" class="form-control">
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm position-absolute remove-diameter" style="top: -10px; right: -10px;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>`;
+                $('#additional-diameters').append(html);
+            } else {
+                Swal.fire('Limit Reached', 'You can only add one additional diameter section.', 'warning');
             }
         });
 
-        //custom rate are insert then multiple with weight
-        table.addEventListener('input', function (e) {
-            if (e.target.classList.contains('price-input') || e.target.classList.contains('weight-input')) {
-                const row = e.target.closest('tr');
-                calculateTotalAmount(row);
+        $(document).on('click', '.remove-diameter', function() {
+            $(this).closest('.diameter-section').remove();
+        });
+
+        // --- 9. ADD NEW PRODUCT MODAL ---
+        $('#newProductForm').on('submit', function(e) {
+            e.preventDefault();
+            $.ajax({
+                url: "{{ route('addProductInInvoice') }}",
+                type: "POST",
+                data: $(this).serialize(),
+                success: function(response) {
+    if (response.success) {
+        // 1. Add to global products array
+        products.push({
+            id: response.product.id,
+            product_name: response.product.product_name,
+            product_amount: response.product.product_amount
+        });
+
+        // 2. Auto-fill into the last empty row
+        let $lastRow = $('#product-table tbody tr:last');
+        let nameVal = $lastRow.find('.product-search').val();
+
+        if (nameVal === '') {
+            $lastRow.find('.product-search').val(response.product.product_name);
+            $lastRow.find('.product-id').val(response.product.id);
+            $lastRow.find('.original-price').val(response.product.product_amount);
+            $lastRow.find('.price-input').val(response.product.product_amount);
+            calculateWeightDistribution();
+        }
+        
+        // Reset Form
+        $('#newProductForm')[0].reset();
+
+        // 3. SUCCESS ALERT & FORCE CLOSE MODAL
+        Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: 'Product Added Successfully',
+            timer: 1500,
+            showConfirmButton: false
+        }).then(() => {
+            // --- FORCE CLOSE LOGIC START ---
+            // Standard close try karein
+            $('#addProductModal').modal('hide');
+            
+            // Agar standard close fail ho, to manual CSS/Classes remove karein
+            $('#addProductModal').removeClass('show');
+            $('#addProductModal').css('display', 'none');
+            $('#addProductModal').attr('aria-hidden', 'true');
+            
+            // Backdrop (Black Overlay) remove karein
+            $('.modal-backdrop').remove();
+            
+            // Body scroll wapis layein
+            $('body').removeClass('modal-open');
+            $('body').css('padding-right', '');
+            // --- FORCE CLOSE LOGIC END ---
+        });
+    }
+},
+                error: function(xhr) {
+                    Swal.fire('Error', 'Failed to save product', 'error');
+                }
+            });
+        });
+
+        // --- 10. FORM VALIDATION ---
+        $('#invoiceForm').on('submit', function(e) {
+            let totalRoll = parseFloat($('#total_roll').val()) || 0;
+            let totalWeight = parseFloat($('#total_weight').val()) || 0;
+
+            let tableRoll = 0;
+            let tableWeight = 0;
+
+            $('.roll-input').each(function() {
+                tableRoll += parseFloat($(this).val()) || 0;
+            });
+            $('.weight-input').each(function() {
+                tableWeight += parseFloat($(this).val()) || 0;
+            });
+
+            // Check if any roll/weight fields are empty
+            let emptyFields = false;
+            $('.roll-input, .weight-input').each(function() {
+                if ($(this).val() === '' || $(this).val() === null) {
+                    emptyFields = true;
+                }
+            });
+
+            if (emptyFields) {
+                e.preventDefault();
+                Swal.fire('Validation Error', 'Please fill all roll and weight fields', 'error');
+                return false;
+            }
+
+            if (Math.abs(tableRoll - totalRoll) > 0.1) {
+                e.preventDefault();
+                Swal.fire('Validation Error',
+                    `Total Roll (${totalRoll}) does not match Table Roll Sum (${tableRoll.toFixed(1)})`,
+                    'error');
+                return false;
+            }
+            
+            if (Math.abs(tableWeight - totalWeight) > 0.01) {
+                e.preventDefault();
+                Swal.fire('Validation Error',
+                    `Total Weight (${totalWeight}) does not match Table Weight Sum (${tableWeight.toFixed(3)})`,
+                    'error');
+                return false;
             }
         });
+
+    }); // End Document Ready
+    // --- 10. FINAL TOTAL MATCH VALIDATION ---
+$('#invoiceForm').on('submit', function (e) {
+
+    let totalRollEntered = parseFloat($('#total_roll').val()) || 0;
+    let totalWeightEntered = parseFloat($('#total_weight').val()) || 0;
+
+    let tableRollTotal = 0;
+    let tableWeightTotal = 0;
+
+    let emptyFields = false;
+
+    // SUM Roll + Check Empty
+    $('.roll-input').each(function () {
+        let v = $(this).val();
+        if (v === "" || v === null) emptyFields = true;
+        tableRollTotal += parseFloat(v) || 0;
     });
 
-    function calculateTotalAmount(row) {
-        const price = parseFloat(row.querySelector('.price-input').value) || 0;
-        const weight = parseFloat(row.querySelector('.weight-input').value) || 0;
-        const totalAmountInput = row.querySelector('.total-amount-input');
+    // SUM Weight + Check Empty
+    $('.weight-input').each(function () {
+        let v = $(this).val();
+        if (v === "" || v === null) emptyFields = true;
+        tableWeightTotal += parseFloat(v) || 0;
+    });
 
-        totalAmountInput.value = price * weight;
+    // If any empty field
+    if (emptyFields) {
+        e.preventDefault();
+        Swal.fire({
+            icon: "error",
+            title: "Missing Data",
+            text: "Please fill all Roll and Weight fields before submitting."
+        });
+        return false;
     }
 
+    // FORMAT totals
+    tableRollTotal = parseFloat(tableRollTotal.toFixed(3));
+    tableWeightTotal = parseFloat(tableWeightTotal.toFixed(3));
 
+    // CHECK ROLL mismatch
+    if (tableRollTotal !== totalRollEntered) {
+        e.preventDefault();
+        Swal.fire({
+            icon: "error",
+            title: "Roll Count Mismatch",
+            html: `
+                <b>Total Roll entered:</b> ${totalRollEntered} <br>
+                <b>Total Roll from table:</b> ${tableRollTotal}
+            `
+        });
+        return false;
+    }
 
+    // CHECK WEIGHT mismatch
+    if (tableWeightTotal !== totalWeightEntered) {
+        e.preventDefault();
+        Swal.fire({
+            icon: "error",
+            title: "Weight Mismatch",
+            html: `
+                <b>Total Weight entered:</b> ${totalWeightEntered} <br>
+                <b>Total Weight from table:</b> ${tableWeightTotal}
+            `
+        });
+        return false;
+    }
 
+    // IF EVERYTHING MATCH → ALLOW SUBMIT
+    return true;
+});
 
-        </script>
-    </body>
+</script>
 
-    </html>
-@endsection
+    @endsection
+</body>
+
+</html>

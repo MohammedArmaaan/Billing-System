@@ -27,7 +27,7 @@
 	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap" rel="stylesheet">
 	<link href="{{ url('admin_assets/assets/css/app.css') }}" rel="stylesheet">
 	<link href="{{ url('admin_assets/assets/css/icons.css') }}" rel="stylesheet">
-	<link href="assets/plugins/datatable/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+	<link href="https://snmtc.in/ZS/admin_assets/assets/plugins/datatable/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
 	<!-- Theme Style CSS -->
 	<link rel="stylesheet" href="{{ url('admin_assets/assets/css/dark-theme.css') }}"/>
 	<link rel="stylesheet" href="{{ url('admin_assets/assets/css/semi-dark.css') }}"/>
@@ -74,52 +74,50 @@
             </div>
         </div>
         <!-- Navigation -->
-        <ul class="metismenu" id="menu">
-            <li>
-                <a href="{{ url('/dashboard') }}">
-                    <div class="parent-icon"><i class='bx bx-home-alt'></i></div>
-                    <div class="menu-title">Zedess Dashboard</div>
-                </a>
-            </li>
-            <ul>
-                <li>
-                    <a href="#" class="has-arrow">
-                        <i class="fa-solid fa-user"></i> Client Details
-                    </a>
-                    <ul class="submenu">
-                        <li><a href="{{ url('/client_create') }}"><i class="fa-solid fa-arrow-right"></i>Add Client</a></li>
-                        <li><a href="{{ url('/client_list') }}"><i class="fa-solid fa-arrow-right"></i>Client List</a></li>
-                    </ul>
-                </li>
-                <li>
-                    <a href="#" class="has-arrow">
-                        <i class="fab fa-product-hunt"></i> Product Details
-                    </a>
-                    <ul class="submenu">
-                        <li><a href="{{ url('/product_create') }}"><i class="fa-solid fa-arrow-right"></i>Add Product</a></li>
-                        <li><a href="{{ url('/product_list') }}"><i class="fa-solid fa-arrow-right"></i>Product List</a></li>
-                    </ul>
-                </li>
-                <li>
-                    <a href="#" class="has-arrow">
-                        <i class="fa-solid fa-file-invoice"></i> Invoice Details
-                    </a>
-                    <ul class="submenu">
-                        <li><a href="{{ url('/invoice_create') }}"><i class="fa-solid fa-arrow-right"></i>Add Invoice</a></li>
-                        <li><a href="{{ url('/invoice_list') }}"><i class="fa-solid fa-arrow-right"></i>Invoice List</a></li>
-                    </ul>
-                </li>
-                <li>
-                    <a href="#" class="has-arrow">
-                        <i class='fas fa-money-check'></i> Payment History
-                    </a>
-                    <ul class="submenu">
-                        <li><a href="{{ url('/create_payment') }}"><i class="fa-solid fa-arrow-right"></i>Add Payment</a></li>
-                        <li><a href="{{ url('/payment_list') }}"><i class="fa-solid fa-arrow-right"></i>Payment List</a></li>
-                    </ul>
-                </li>
-            </ul>
-        </ul>
+       <ul class="metismenu" id="menu">
+
+    {{-- Dashboard --}}
+    <li>
+        <a href="{{ url('/dashboard') }}">
+            <div class="parent-icon"><i class='bx bx-home-alt'></i></div>
+            <div class="menu-title">Zedess Dashboard</div>
+        </a>
+    </li>
+
+    {{-- Client --}}
+    <li>
+        <a href="{{ route('clientList') }}">
+            <div class="parent-icon"><i class="fa-solid fa-user"></i></div>
+            <div class="menu-title">Client Details</div>
+        </a>
+    </li>
+
+    {{-- Product --}}
+    <li>
+        <a href="{{ route('productList') }}">
+            <div class="parent-icon"><i class="fab fa-product-hunt"></i></div>
+            <div class="menu-title">Product Details</div>
+        </a>
+    </li>
+
+    {{-- Invoice --}}
+    <li>
+        <a href="{{ route('invoiceList') }}">
+            <div class="parent-icon"><i class="fa-solid fa-file-invoice"></i></div>
+            <div class="menu-title">Invoice Details</div>
+        </a>
+    </li>
+
+    {{-- Payment --}}
+    <li>
+        <a href="{{ route('paymentList') }}">
+            <div class="parent-icon"><i class="fas fa-money-check"></i></div>
+            <div class="menu-title">Payment History</div>
+        </a>
+    </li>
+
+</ul>
+
         <!-- End Navigation -->
     </div>
 </div>
@@ -715,7 +713,7 @@
 					<div class="user-box dropdown px-3">
 						<a class="d-flex align-items-center nav-link dropdown-toggle gap-3 dropdown-toggle-nocaret" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             {{-- <img src="{{ asset('images/profile_pic.png') }} class="user-img" alt="User details"> --}}
-                            <img src="../images/profile_pic.png" class="user-img" alt="User details">
+                           <img src="{{ asset('images/profile_pic.png') }}" class="user-img" alt="User details">
 							<div class="user-info">
 								{{-- <p class="user-name mb-0"> --}}
 									{{-- {{ $data->name }} --}}

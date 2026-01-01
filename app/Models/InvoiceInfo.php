@@ -10,43 +10,23 @@ class InvoiceInfo extends Model
 {
     use HasFactory;
 
-    /**
-     * The table associated with the model.
-     *
-     * @var string
-     */
     protected $table = 'invoice_infos';
 
-    /**
-     * The primary key associated with the table.
-     *
-     * @var string
-     */
-    protected $primaryKey = 'id'; // Specify 'invoice_id' as the primary key
+    protected $primaryKey = 'id';
 
-    /**
-     * Indicates if the IDs are auto-incrementing.
-     *
-     * @var bool
-     */
     public $incrementing = true;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
     protected $fillable = [
+        'client_id',
         'invoice_date',
+        'gst_invoice_no',
+        'invoice_no',
         'knitting',
         'marking',
         'quality',
         'dc_number',
         'notes',
-        'total_roll',
-        'total_weight',
         'address_type',
-        // 'address_option',
         'shipping_name',
         'shipping_address',
         'shipping_city_name',
@@ -55,36 +35,39 @@ class InvoiceInfo extends Model
         'shipping_phoneNumber',
         'diameter_name1',
         'diameter_name2',
-        'diameter',
-        'quantity',
+        'daimeter1',   // from your form
+        'daimeter2',   // from your form
+        'quantity1',   // from your form
+        'quantity2',   // from your form
+        'options',     // used in your updateInvoice() logic
         'comp',
         'cal',
         'comp_cal_cm',
         'tax_invoice',
+        'before_discount',
         'before_Tax_Amount',
         'after_Tax_Amount',
         'cgst',
         'sgst',
         'igst',
+        'total_roll',
+        'total_weight',
+        'discount_rate'
+    ];
+    
+    protected $casts = [
+        'invoice_date' => 'date',
     ];
 
-    /**
-     * Define the relationship with ClientInfo.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
+    // Relationship: each invoice belongs to one client
     public function client()
     {
         return $this->belongsTo(client_info::class, 'client_id');
     }
 
-    /**
-     * Define the relationship with ProductInfo.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function product()
+    // Relationship: each invoice has many products (more logical)
+    public function products()
     {
-        return $this->belongsTo(ProductInfo::class, 'product_id');
+        return $this->hasMany(InvoiceProduct::class, 'invoice_id');
     }
 }

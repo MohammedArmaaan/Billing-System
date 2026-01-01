@@ -6,7 +6,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<!--favicon-->
-	<link rel="icon" href="{{ asset('images/logo-black.png') }}" type="image/png"/>
+	<link rel="icon" href="{{ asset('public/images/logo-black.png') }}" type="image/png"/>
     <title>Client Registration Form</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
@@ -146,19 +146,19 @@
                             </div>
                         @endif
                         <div class="form-group">
-                            <label for="product_name">Product Name</label>
+                            <label for="product_name">Product Name*</label>
                             <input type="text" id="product_name" name="product_name" placeholder="Enter product name" required>
                         </div>
                         <div class="form-group">
                             <label for="product_description">Product Description</label>
-                            <input type="text" id="product_description" name="product_description" placeholder="Enter product description" required>
+                            <input type="text" id="product_description" name="product_description" placeholder="Enter product description">
                         </div>
                         <div class="form-group">
                             <label for="hsn_code">Product HSN Code</label>
-                            <input type="text" id="hsn_code" name="hsn_code" placeholder="Enter product HSN code" required>
+                            <input type="text" id="hsn_code" name="hsn_code" placeholder="Enter product HSN code">
                         </div>
                         <div class="form-group">
-                            <label for="product_amount">Product Amount</label>
+                            <label for="product_amount">Product Amount*</label>
                             <input type="number" id="product_amount" name="product_amount" placeholder="Enter product amount" required>
                         </div>
                         <div class="submit-button">
